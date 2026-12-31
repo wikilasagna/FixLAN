@@ -3,10 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FixLAN — Windows network diagnostics and tuning</title>
 <meta name="description" content="Pick adapter settings yourself or review automatic suggestions. Compare tests before and after to see whether download, upload and latency improved or got worse.">
-<link rel="alternate" hreflang="it" href="https://wikilasagna.github.io/FixLAN/it.html"><link rel="alternate" hreflang="en" href="https://wikilasagna.github.io/FixLAN/">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="it" href="https://wikilasagna.github.io/FixLAN/it.html">
+<link rel="alternate" hreflang="en" href="https://wikilasagna.github.io/FixLAN/">
+<link rel="alternate" hreflang="fr" href="https://wikilasagna.github.io/FixLAN/fr.html">
+<link rel="alternate" hreflang="de" href="https://wikilasagna.github.io/FixLAN/de.html">
+<link rel="alternate" hreflang="es" href="https://wikilasagna.github.io/FixLAN/es.html">
+<link rel="alternate" hreflang="pt" href="https://wikilasagna.github.io/FixLAN/pt.html">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=3">
 </head><body>
-<nav><a class="brand" href="./"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Features</a><a class="wide" href="#download">Download</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><a class="lang" href="it.html?gallery=2" lang="it">IT</a></nav>
+<nav><a class="brand" href="./"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Features</a><a class="wide" href="#download">Download</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><select class="lang" aria-label="Language"><option lang="it" value="it.html?gallery=3">Italiano</option><option lang="en" value="./?gallery=3" selected>English</option><option lang="fr" value="fr.html?gallery=3">Français</option><option lang="de" value="de.html?gallery=3">Deutsch</option><option lang="es" value="es.html?gallery=3">Español</option><option lang="pt" value="pt.html?gallery=3">Português</option></select></nav>
 <main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 6</small>
 <h1>Your network,<br><em>under control.</em></h1>
 <p>Measure your speed, track down slowdowns and see what changes when you tune your network with FixLAN.</p>
@@ -46,10 +51,12 @@
 const titles=["Watch traffic in real time","Did that change help?","Investigate quality drops"], descriptions=["Select your Ethernet or Wi-Fi adapter and follow incoming and outgoing traffic. The local link speed tells you how fast your PC connects to the router.","Pick adapter settings yourself or review automatic suggestions. Compare tests before and after to see whether download, upload and latency improved or got worse.","Check stability, compare networks and explore past results. FixLAN starts offline. You decide which online services to allow for each session."]
 const buttons=document.querySelectorAll('button'), preview=document.querySelector('.preview')
 const langLink=document.querySelector('.lang')
-const target=langLink.getAttribute('href')
+let slide=''
+langLink.onchange=()=>location.assign(langLink.value+slide)
+window.addEventListener('pageshow',()=>{langLink.selectedIndex=Array.from(langLink.options).findIndex(o=>o.lang===document.documentElement.lang)})
 const slides=['overview','compare','lab']
 buttons.forEach((b,i)=>b.onclick=()=>{
- langLink.href=target+'&slide='+slides[i]+'#tour'
+ slide='&slide='+slides[i]+'#tour'
  buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
  const file=['overview','compare','lab'][i]+'-en.png'
  const img=preview.querySelector('img')
