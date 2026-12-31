@@ -1,4 +1,6 @@
-# Privacy
+# Privacy · FixLAN 2.0 Beta 6
+
+Reading this policy grants no network access. Select individual services in Profile and save to confirm. Clear an individual selection to revoke it immediately. Each permission expires on exit. TCP probes, LibreSpeed, a custom HTTPS speed endpoint, IPinfo, each of three DNS race resolvers and GitHub have separate controls. External hosts may record IP, requests and timing. Review the policies of individual test server operators. FixLAN does not send your history to the developer.
 
 Every launch starts in local mode. Enable online tools explicitly in Profile for the current session. Rechecking Local only stops monitoring and revokes permission for new connections. Operating system traffic, including DNS from other applications, is outside this control.
 
@@ -15,3 +17,12 @@ Optional GitHub checks use the system connection, which may differ from the sele
 Online features can contact 1.1.1.1 on TCP 443, IPinfo for optional lookup, LibreSpeed and candidate test servers or a configured endpoint. DNS comparisons can query public resolvers including Cloudflare, Google and Quad9 for example.com. Providers see the requesting IP and may log requests. Server discovery can contact several hosts. Budget roughly 20 MiB per test and 120 MiB for repeated comparisons, with actual traffic varying. Use local mode to restrict online features. Changing system DNS affects other applications too.
 
 Never attach unredacted diagnostics, local files or screenshots containing real network details to public issues.
+
+Provider policies
+Cloudflare — https://www.cloudflare.com/privacypolicy/
+Google Public DNS — https://developers.google.com/speed/public-dns/privacy
+Quad9 — https://quad9.net/privacy/policy/
+IPinfo — https://ipinfo.io/privacy-policy
+IPinfo — https://support.ipinfo.io/hc/en-us/articles/30792536251026-Data-Privacy
+LibreSpeed — https://librespeed.org/ (Privacy Policy)
+GitHub — https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement

@@ -95,14 +95,3 @@ static class Vault {
   }finally{foreach(var f in Directory.GetFiles(dir))File.Delete(f);Directory.Delete(dir);}
  }
 }
-
-static class Online {
- static volatile bool enabled;
- public static void Allow(bool consent)=>enabled=consent;
- public static void Require(){if(!enabled)throw new InvalidOperationException("FixLAN · Offline");}
- public static bool Tests(){
-  try{Require();return false;}catch(InvalidOperationException){}
-  Allow(true);try{Require();}finally{Allow(false);}
-  try{Require();return false;}catch(InvalidOperationException){return true;}
- }
-}

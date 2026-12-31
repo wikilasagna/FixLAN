@@ -1,11 +1,22 @@
 name: Windows beta
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '21 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      request_signature:
+        description: Request SignPath review for this protected release tag
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 60
     strategy:
       matrix:
         arch: [x64, x86, arm64]
@@ -24,7 +35,42 @@ jobs:
         run: |
           $p = Start-Process -FilePath 'artifacts/win-${{ matrix.arch }}/FixLAN.exe' -ArgumentList '--check --demo --lab' -PassThru -Wait -WindowStyle Hidden
           exit $p.ExitCode
-      - run: ./Package.ps1 -Arch ${{ matrix.arch }}
+      - name: Check release metadata and runtime inventory
+        run: ./Inventory.ps1 -Arch ${{ matrix.arch }} -Binary artifacts/win-${{ matrix.arch }}/FixLAN.exe -Output artifacts/inventory.json
+      - name: Upload only the project executable
+        id: unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-${{ matrix.arch }}
+          path: artifacts/win-${{ matrix.arch }}/FixLAN.exe
+          if-no-files-found: error
+      - name: Request manual approval from SignPath
+        if: github.event_name == 'workflow_dispatch' && inputs.request_signature && startsWith(github.ref, 'refs/tags/v') && github.ref_protected && vars.SIGNPATH_ENABLED == 'true'
+        id: signing
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 2400
+          output-artifact-directory: signed
+      - name: Package reviewed binary or ordinary test build
+        env:
+          REQUESTED: ${{ inputs.request_signature }}
+          SIGNING_RESULT: ${{ steps.signing.outcome }}
+        run: |
+          if ($env:REQUESTED -eq 'true') {
+            if ($env:SIGNING_RESULT -ne 'success') { throw 'Signing was not authorized' }
+            $sig = Get-AuthenticodeSignature -FilePath signed/FixLAN.exe
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.GetNameInfo('SimpleName',$false) -ne 'SignPath Foundation') { throw 'Unexpected publisher' }
+            ./Package.ps1 -Arch ${{ matrix.arch }} -Binary signed/FixLAN.exe
+          } else {
+            ./Package.ps1 -Arch ${{ matrix.arch }}
+          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: FixLAN-${{ matrix.arch }}

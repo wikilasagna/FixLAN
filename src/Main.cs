@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using static Strings;
 record Pref {
  public int Use{get;set;}
+ public int NoticeVersion{get;set;}
  public bool Mask{get;set;}=true;
  public bool NoHistory{get;set;}
  public bool Rollback{get;set;}
@@ -62,7 +63,7 @@ partial class MainWindow:Window{
      timer.Tick+=(_,_)=>{timer.Stop();app.Shutdown(0);};timer.Start();return app.Run();
    }
    if(args.Contains("--check")){
-    if(!Guard.Tests()||!SelfTest()||!CheckTrial()||!CheckDelta()||!Tuner.Tests()||!CheckBackup()||!InsightsTests()||!Updates.Tests()||!RegressionTests()||!Vault.Tests()||!Online.Tests())return 5;
+    if(!Guard.Tests()||!SelfTest()||!CheckTrial()||!CheckDelta()||!Tuner.Tests()||!CheckBackup()||!InsightsTests()||!Updates.Tests()||!RegressionTests()||!Vault.Tests()||!Online.Tests()||!NoticeTests())return 5;
     if(args.Contains("--inspect")&&w.link!=null){
       var list=Tuner.Inspect(new(Guid.Parse(w.link.Id),[]),CancellationToken.None).GetAwaiter().GetResult();
       File.WriteAllText("inspection.txt",list.Length+" / "+Tuner.Auto(list).Length);
@@ -76,7 +77,7 @@ partial class MainWindow:Window{
      try{using var client=w.link.Client();return 10;}catch(InvalidOperationException){}
      try{using var sock=w.link.Open();return 11;}catch(InvalidOperationException){}
      try{w.DnsTime(w.link,"192.0.2.1",CancellationToken.None).GetAwaiter().GetResult();return 12;}catch(InvalidOperationException){}
-     if(!w.PrivateTests())return 13;
+     if(!w.AccessTests(w.link)||!w.PrivateTests())return 13;
      w.links=[w.link];w.SetDemo(w.link);w.page=args.Contains("--lab")?4:args.Contains("--atlas")?1:args.Contains("--tuning")?2:args.Contains("--compare")?1:args.Contains("--profile")?3:0;
      if(w.page==2){
       w.mode=1;w.scanned=Guid.Empty;
@@ -94,6 +95,7 @@ partial class MainWindow:Window{
     }
     for(int l=0;l<6;l++){
       w.p.Lang=l;w.p.Light=l%2==0;
+      if(w.demo)w.ShowNotice(true,true);
       for(int i=0;i<pages.Length;i++){w.page=i;w.Render();w.Measure(new Size(1080,820));w.Arrange(new Rect(0,0,1080,820));}
     }
     if(w.demo){
@@ -106,14 +108,14 @@ partial class MainWindow:Window{
     }
     return Table.Values.All(x=>x.Length==6)&&SettingsApi.Valid("1.1.1.1,1.0.0.1")&&!SettingsApi.Valid("wrong")?0:3;
    }
-   w.ContentRendered+=(_,_)=>{if(!w.resumed){w.resumed=true;w.Resume();}};
+   w.ContentRendered+=(_,_)=>{if(!w.resumed){w.resumed=true;if(w.p.NoticeVersion!=NoticeRevision)w.ShowNotice(true);w.Resume();}};
    return w.Launch(app);
   }catch(Exception e){if(!args.Any())MessageBox.Show(e.Message,"FixLAN");else if(args[0]=="--check"){try{File.WriteAllText("check.log",e.GetType().Name+" "+e.Message);}catch{}}return 1;}
  }
  MainWindow(){
-  Title="FixLAN  2.0 Beta 5";Width=1060;Height=830;MinWidth=930;MinHeight=590;
+  Title="FixLAN  2.0 Beta 6";Width=1060;Height=830;MinWidth=930;MinHeight=590;
   MaxHeight=SystemParameters.WorkArea.Height;WindowStartupLocation=WindowStartupLocation.CenterScreen;FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  try{p=JsonSerializer.Deserialize<Pref>(Vault.Read(Profile))??new();p=Guard.Clean(p);}catch{p=new Pref{LocalOnly=true};}
+  try{p=JsonSerializer.Deserialize<Pref>(Vault.Read(Profile))??new();p=Guard.Clean(p);profileReadable=true;}catch{p=new Pref{LocalOnly=true};}
   Closing+=(_,e)=>{if(op!=null){e.Cancel=true;op.Cancel();}};
   LoadLog();watch.Tick+=(_,_)=>Track();Closed+=(_,_)=>Halt();Scan();Render();
  }
@@ -178,7 +180,7 @@ partial class MainWindow:Window{
   var header=new DockPanel{Margin=new Thickness(34,16,30,14)};
   DockPanel.SetDock(header,Dock.Top);grid.Children.Add(header);
   header.Children.Add(Logo());Txt(header,"FixLAN",25,ink,true).VerticalAlignment=VerticalAlignment.Center;
-  var version=Txt(header,"  β5",13,accent,true);version.VerticalAlignment=VerticalAlignment.Center;
+  var version=Txt(header,"  β6",13,accent,true);version.VerticalAlignment=VerticalAlignment.Center;
   sidebar=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(sidebar);
   for(int i=0;i<pages.Length;i++){int j=i;Btn(sidebar,T(pages[i]),()=>{page=j;note="";Render();},page==i,true);}
   var footer=new DockPanel{Margin=new Thickness(32,0,32,14)};DockPanel.SetDock(footer,Dock.Bottom);grid.Children.Add(footer);
@@ -252,15 +254,15 @@ partial class MainWindow:Window{
   }
   var privacy=new CheckBox{Content=T("offline"),Foreground=ink,IsChecked=p.LocalOnly,Margin=new Thickness(0,8,0,6)};left.Children.Add(privacy);
   privacy.Checked+=(_,_)=>{
-    p.LocalOnly=true;Online.Allow(false);Halt();
+    p.LocalOnly=true;Online.Set(Service.None);Halt();
     servers.Clear();origin=null;geoId="";routeId="";target=null;
     Info(T("offline"));
   };
   Txt(right,T("isp"));var isp=Combo(right,Providers(p.Country),-1,true);isp.Text=p.Provider;
   country.SelectionChanged+=(_,_)=>{if(country.SelectedIndex>=0){isp.ItemsSource=Providers(countries[country.SelectedIndex].TwoLetterISORegionName);isp.Text="";}};
   if(link is Link n)Btn(right,T("detect"),()=>{
-    EnsureOnline();if(MessageBox.Show(T("privacy"),"FixLAN",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-    Run(async ct=>{using var client=n.Client();var org=(await client.GetStringAsync("https://ipinfo.io/org",ct)).Trim();
+    Need(Service.Location);if(MessageBox.Show(T("privacy"),"FixLAN",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+    Run(async ct=>{using var client=n.Client(Service.Location);var org=(await client.GetStringAsync("https://ipinfo.io/org",ct)).Trim();
      if(!org.StartsWith("AS")||org.Length>180)return T("error");isp.Text=org;return org;});
   });
   Txt(right,T("kind"));string[] options=["—","FTTH","FTTC","FTTB","ADSL","VDSL","DOCSIS","FWA","4G","5G","Satellite","Ethernet"];
@@ -269,30 +271,51 @@ partial class MainWindow:Window{
   var mask=Option(left,"mask",p.Mask);
   var privateMode=Option(left,"privateSession",p.NoHistory);
   var updates=Option(right,"updates",p.UpdateChecks);
+  Txt(s,T("services"),17,ink,true);
+  Txt(s,T("sessionHelp"),13,muted);
+  var choices=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
+  s.Children.Add(choices);
+  var optionsByService=new Dictionary<Service,CheckBox>();
+  foreach(var service in Enum.GetValues<Service>().Where(x=>x!=Service.None)){
+   var cb=new CheckBox{Content=new TextBlock{Text=ServiceName(service),TextWrapping=TextWrapping.Wrap},IsChecked=Online.Has(service),Foreground=ink,Margin=new Thickness(0,5,12,5)};
+   choices.Children.Add(cb);optionsByService[service]=cb;
+   cb.Checked+=(_,_)=>privacy.IsChecked=false;
+   cb.Unchecked+=(_,_)=>{
+    Online.Set(Online.Current&~service);
+    if(service==Service.Tcp)Halt();
+    if(service==Service.Location){origin=null;geoId="";routeId="";target=null;}
+    if(Online.Current==Service.None){p.LocalOnly=true;if(optionsByService.Values.All(x=>x.IsChecked!=true))privacy.IsChecked=true;}
+   };
+  }
+  privacy.Checked+=(_,_)=>{foreach(var cb in optionsByService.Values)cb.IsChecked=false;};
   var rollback=Option(right,"rollback",p.Rollback);
   Btn(s,T("save"),()=>{
     if(!int.TryParse("0"+down.Text.Trim(),out int d)||!int.TryParse("0"+up.Text.Trim(),out int u)||country.SelectedIndex<0){Info(T("invalid"));return;}
     var local=privacy.IsChecked!=false;
-    if(!local&&p.LocalOnly&&MessageBox.Show(this,T("consent")+"\n\nLibreSpeed · IPinfo · Cloudflare · Google · Quad9 · "+T("custom"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes){privacy.IsChecked=true;return;}
+    var requested=local?Service.None:optionsByService.Where(x=>x.Value.IsChecked==true).Aggregate(Service.None,(a,b)=>a|b.Key);
+    if(!local&&requested==Service.None){Info(T("sessionHelp"));return;}
+    var newly=requested&~Online.Current;
+    if(newly!=Service.None&&MessageBox.Show(this,T("consent")+"\n\n"+string.Join("\n",optionsByService.Keys.Where(x=>newly.HasFlag(x)).Select(ServiceName)),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes){privacy.IsChecked=true;return;}
     bool starting=p.LocalOnly&&!local;
-    var check=updates.IsChecked==true&&!local&&(starting||!p.UpdateChecks);
+    var check=updates.IsChecked==true&&requested.HasFlag(Service.GitHub)&&(newly.HasFlag(Service.GitHub)||!p.UpdateChecks);
     p.UpdateChecks=updates.IsChecked==true;p.Mask=mask.IsChecked==true;p.Rollback=rollback.IsChecked==true;
     p.NoHistory=privateMode.IsChecked==true;
     log.Clear();LoadLog();
-    p.LocalOnly=local;Online.Allow(!local);
+    p.LocalOnly=local;Online.Set(requested);
     if(p.LocalOnly){Halt();servers.Clear();origin=null;geoId="";routeId="";target=null;}if(p.Country!=countries[country.SelectedIndex].TwoLetterISORegionName){target=null;routeId="";}p.Country=countries[country.SelectedIndex].TwoLetterISORegionName;p.Provider=isp.Text.Trim();p.Tech=tech.Text;p.Down=d;p.Up=u;
-    p.MotionMode=movement.SelectedIndex;p.Light=theme.SelectedIndex==1;p.Lang=lang.SelectedIndex;Save();note=T("saved");Render();if(starting)Resume();if(check&&op==null)CheckUpdates();
+    p.MotionMode=movement.SelectedIndex;p.Light=theme.SelectedIndex==1;p.Lang=lang.SelectedIndex;Save();note=T("saved");Render();if(starting||newly!=Service.None)Resume();if(check&&op==null)CheckUpdates();
   },true);
   var data=Card(body);
   Txt(data,T("dataPrivacy"),17,ink,true);
   Txt(data,T("protectedData"),14,muted);
   Txt(data,T("privateNote"),13,muted);
   Txt(data,T("updateNote"),13,muted);
-  Btn(data,T("update"),CheckUpdates).IsEnabled=!p.LocalOnly;
+  Btn(data,T("dataPrivacy"),()=>ShowNotice(false));
+  Btn(data,T("update"),CheckUpdates).IsEnabled=Online.Has(Service.GitHub);
   Btn(data,T("erase"),()=>{
     if(op!=null||demo)return;
     if(MessageBox.Show(this,T("eraseWarning"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-    Online.Allow(false);p.LocalOnly=true;Halt();
+    Online.Set(Service.None);p.LocalOnly=true;Halt();
     try{Vault.Clear(Folder);}
     catch(Exception){MessageBox.Show(this,T("eraseFailed"),"FixLAN");}
     Application.Current.Shutdown();

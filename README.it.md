@@ -1,11 +1,11 @@
-# FixLAN 2.0 · Beta 5
+# FixLAN 2.0 · Beta 6
 
 Analizza la scheda di rete, scegli i parametri manualmente o valuta i suggerimenti automatici. Confronta le misure prima e dopo e consulta Lab. Paese e lingua si impostano separatamente. La velocità può oscillare anche senza modifiche.
 
-## Privacy nella Beta 5
-Ogni avvio è in modalità locale. Per i test online vai in Profilo, togli la spunta a Solo locale, salva e conferma per la sessione. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
+## Privacy nella Beta 6
+Ogni avvio è in modalità locale. In Profilo autorizza solo i servizi necessari per la sessione. Il monitoraggio TCP richiede un permesso separato. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
 
-La Beta 5 maschera gli IPv4 locali, il gateway e i DNS nelle viste principali. In Profilo puoi disattivare la cronologia per i nuovi test. Le vecchie misure restano sul disco e i backup di ripristino rimangono cifrati. I confronti che richiedono un riavvio necessitano della cronologia.
+La Beta 6 maschera gli IPv4 locali, il gateway e i DNS nelle viste principali. In Profilo puoi disattivare la cronologia per i nuovi test. Le vecchie misure restano sul disco e i backup di ripristino rimangono cifrati. I confronti che richiedono un riavvio necessitano della cronologia.
 
 ## Diagnosi e ottimizzazione
 
@@ -23,3 +23,5 @@ In Profilo puoi attivare il controllo GitHub quando abiliti Internet oppure effe
 3. Controlla la scheda selezionata e annota i valori originali. Inizia con la sola analisi. I test online consumano traffico. Verifica ogni richiesta di amministratore e conserva i backup. Le modifiche possono interrompere la connessione. Evita sessioni remote e PC aziendali gestiti.
 
 Per compilare consulta [README](README.md). Licenza GPL-3.0-only, senza garanzia.
+
+[Privacy](PRIVACY.it.md) · [Regole di firma](CODE_SIGNING_POLICY.md) · [Rimozione](UNINSTALL.md) · [Anteprima](https://github.com/wikilasagna/FixLAN/blob/main/docs/overview.png)

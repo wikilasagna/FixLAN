@@ -6,7 +6,7 @@ using System.Windows;
 static class Updates {
  public const string PublicKey="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6CJFFB0Nk/9ItKMFFeKMGSDehddNUSzV5swQZFOosgxM7TaLx2WE1VcrElBHSc0gIu7d5jb8V9rUenQosTxl1w==";
  const string Project="wikilasagna/FixLAN";
- internal const string Current="v2.0.0-beta.5";
+ internal const string Current="v2.0.0-beta.6";
  static readonly Regex Tag=new(@"^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})(?:-beta\.([1-9][0-9]{0,4}))?\z",RegexOptions.CultureInvariant);
  static Version? Parse(string tag){
   var m=Tag.Match(tag);
@@ -19,7 +19,7 @@ static class Updates {
  static async Task<HttpResponseMessage> Fetch(HttpClient c,string url,int limit,CancellationToken ct){
   var uri=new Uri(url);
   for(int i=0;i<4;i++){
-   Online.Require();
+   Online.Require(Service.GitHub);
    if(!Trusted(uri))throw new InvalidDataException("GitHub URL");
    var r=await c.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,ct);
    if(r.StatusCode==HttpStatusCode.OK&&r.Content.Headers.ContentLength is long length&&length>limit){r.Dispose();throw new InvalidDataException("Size");}
@@ -45,7 +45,7 @@ static class Updates {
   return line[..64];
  }
  public static HttpClient Client(){
-  Online.Require();
+  Online.Require(Service.GitHub);
   var c=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false,UseDefaultCredentials=false}){Timeout=TimeSpan.FromSeconds(30)};
   c.DefaultRequestHeaders.UserAgent.ParseAdd("FixLAN/2.0");return c;
  }
@@ -93,14 +93,14 @@ static class Updates {
    var hash=Convert.ToHexStringLower(SHA256.HashData(data));
    using var c=new HttpClient(new Fixture(data,false));
    using var redirected=new HttpClient(new Fixture(data,true));
-   Online.Allow(true);
+   Online.Set(Service.GitHub);
    try{await Download(redirected,Current,hash,file,CancellationToken.None);return false;}catch(InvalidDataException){}
    try{await Download(c,Current,new string('0',64),file,CancellationToken.None);return false;}catch(InvalidDataException){}
    if(Directory.GetFiles(path).Length!=0)return false;
    await Download(c,Current,hash,file,CancellationToken.None);
    try{await Download(c,Current,hash,file,CancellationToken.None);return false;}catch(IOException){}
    return File.ReadAllBytes(file).SequenceEqual(data)&&Directory.GetFiles(path).Length==1;
-  }finally{Online.Allow(false);foreach(var f in Directory.GetFiles(path))File.Delete(f);Directory.Delete(path);}
+  }finally{Online.Set(Service.None);foreach(var f in Directory.GetFiles(path))File.Delete(f);Directory.Delete(path);}
  }
  public static bool Tests(){
   if(!Task.Run(TransferTests).GetAwaiter().GetResult())return false;
@@ -119,7 +119,7 @@ static class Updates {
 
 partial class MainWindow{
  void CheckUpdates(){
-  EnsureOnline();
+  Need(Service.GitHub);
   Run(async ct=>{
    using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);
    deadline.CancelAfter(TimeSpan.FromMinutes(4));

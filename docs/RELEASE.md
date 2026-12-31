@@ -1,11 +1,11 @@
-# FixLAN 2.0 Beta 5
+## FixLAN 2.0 Beta 6
 
-Windows pre-release with live throughput graphs, network quality and stability indicators, possible bufferbloat detection, profile-aware recommendations and optional rollback for verified adapter changes.
+Start offline and choose individual services in Profile for the current session. Review the [privacy notice](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/PRIVACY.md) before enabling a test. Online services can see your public IP. Each Windows ZIP includes a CycloneDX inventory and removal instructions.
 
-**Privacy** · Starts offline. Local IPv4 values are masked by default. Enable no-history mode in Profile to keep new measurements in memory. Backups and preferences remain encrypted on disk. A reboot comparison requires history.
+**Italiano** · FixLAN parte offline. In Profilo scegli i singoli servizi da autorizzare per la sessione. I servizi online vedono il tuo IP pubblico. Leggi [Privacy](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/PRIVACY.it.md) e [Rimozione](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/UNINSTALL.md).
 
-**Updates** · Optional GitHub checks include pre-releases. FixLAN verifies a signed checksum manifest and ZIP digest. Installation remains manual. Windows executables do not carry Authenticode signatures.
+Choose win-x64 for most Intel/AMD PCs, win-arm64 for Windows on Arm, or win-x86 for a 32-bit process. ARM64 has build checks only. Test locally and keep backups before changing network settings. Changes can disconnect you and persist after removal. See [test coverage](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/docs/TESTS.md).
 
-**Install** · Choose win-x64 for most Intel/AMD PCs, win-x86 for 32-bit Windows or win-arm64 for Windows on ARM. Verify the archive, extract and launch as a standard user. Review changes before granting administrator access. Keep recovery backups. Tests use network data and cannot guarantee improvements.
+## Code signing policy
 
-**Coverage** · Local x64 and x86 tests on one Windows machine. ARM64 build only. No live privileged adapter changes or end-to-end online performance comparison. See docs/TESTS.md in the GPL-3.0-only source ZIP.
+Windows executables are unsigned. The detached signature covers SHA256SUMS.txt for the four project ZIPs. See [signing policy](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/CODE_SIGNING_POLICY.md) and [verification](https://github.com/wikilasagna/FixLAN/blob/v2.0.0-beta.6/SECURITY.md).

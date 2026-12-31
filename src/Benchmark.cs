@@ -88,7 +88,7 @@ partial class MainWindow{
  void Resume(){
    if(link==null||p.LocalOnly)return;
    var t=LoadTrial(link.Id);
-   if(t is not {Last:null}||Waiting(t)||op!=null)return;
+   if(t is not {Last:null}||Waiting(t)||op!=null||!Online.Has(Online.TestHost(t.Host)))return;
    page=1;Render();if(MessageBox.Show(VisibleText(t.Host.server)+"\n"+T("pair"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)Run(ct=>Finish(t,ct));
  }
  void TrialPanel(Link n){

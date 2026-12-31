@@ -27,7 +27,7 @@ partial class MainWindow{
  string routeId="";
  void EnsureOnline(){if(p.LocalOnly)throw new InvalidOperationException(T("offline"));}
  async Task Locate(Link n,CancellationToken ct){
-  EnsureOnline();using var c=n.Client();
+  Need(Service.Location);using var c=n.Client(Service.Location);
   using var doc=JsonDocument.Parse(await c.GetStringAsync("https://ipinfo.io/json",ct));
   var coord=doc.RootElement.GetProperty("loc").GetString()!.Split(',');
   var pt=new Place(doc.RootElement.GetProperty("country").GetString()!,double.Parse(coord[0],CultureInfo.InvariantCulture),double.Parse(coord[1],CultureInfo.InvariantCulture));
@@ -40,7 +40,7 @@ partial class MainWindow{
  }
  static bool Accept(Server x)=>x!=null&&Guard.Endpoint(x.server)&&!string.IsNullOrWhiteSpace(x.name)&&!string.IsNullOrWhiteSpace(x.dlURL)&&!string.IsNullOrWhiteSpace(x.ulURL)&&!string.IsNullOrWhiteSpace(x.pingURL)&&Uri.TryCreate(x.server,UriKind.Absolute,out var u)&&u.Scheme=="https"&&u.UserInfo==""&&!u.IsLoopback;
  async Task<List<Server>> Rank(Link n,CancellationToken ct){
-  EnsureOnline();
+  Need(Service.Speed);
   using var c=n.Client();
   var data=await c.GetStringAsync("https://librespeed.org/backend-servers/servers.php",ct);
   var from=geoId==n.Id?origin:null;string country=from?.Country??p.Country;
@@ -67,7 +67,7 @@ partial class MainWindow{
   return eligible;
  }
  async Task<(Server server,Reading value)> StartTest(Link n,CancellationToken ct){
-  EnsureOnline();var first=await Pick(n,ct);
+  Need(string.IsNullOrWhiteSpace(p.Custom)?Service.Speed:Service.Custom);var first=await Pick(n,ct);
   var queue=target==null&&string.IsNullOrWhiteSpace(p.Custom)?eligible.Take(2).ToList():[first];
   foreach(var host in queue){
    try{return(host,await Recorded(n,host,ct));}
@@ -123,7 +123,7 @@ partial class MainWindow{
   var row=new WrapPanel();s.Children.Add(row);
   Btn(row,T("load"),()=>Run(async ct=>{target=null;await Rank(n,ct);Render();return eligible.Count+" / "+servers.Count+"   ·   HTTPS";}));
   Btn(row,T("near"),()=>{
-   if(MessageBox.Show(T("privacy"),"FixLAN",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+   Need(Service.Speed);Need(Service.Location);if(MessageBox.Show(T("privacy"),"FixLAN",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
    Run(async ct=>{await Locate(n,ct);await Rank(n,ct);Render();return eligible.FirstOrDefault() is Server best?ServerText(best):T("choose");});
   });
   // The map follows the live chart on the speed page.

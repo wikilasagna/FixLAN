@@ -1,3 +1,7 @@
+# FixLAN 2.0.0-beta.6
+
+- Added per-session service permissions, bilingual privacy notices, removal instructions and a CycloneDX inventory per Windows package. Prepared optional signing integration. Executables remain unsigned.
+
 # FixLAN 2.0.0-beta.5
 
 - Added live transfer curves, a quality indicator, stability checks, load latency screening, dimensional bars and smoother transitions.

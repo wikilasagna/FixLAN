@@ -111,7 +111,7 @@ partial class MainWindow{
    Field("Gateway",n.Gateway,"\uE968","FFA956","FF6183");Field("DNS IPv4",n.Dns==""?"—":n.Dns,"\uE774","5ADEBB","159CA6");Field("MTU",n.Mtu+" B","\uE9D9","9B8CFF","5954F7");
    Live(n);Quality(body,n);
   var s=Card(body);var line=new DockPanel();s.Children.Add(line);
-   var btn=Btn(line,T("check")+"   →",()=>{EnsureOnline();Run(n.Probe);},true);DockPanel.SetDock(btn,Dock.Right);
+   var btn=Btn(line,T("check")+"   →",()=>{Need(Service.Tcp);Run(n.Probe);},true);DockPanel.SetDock(btn,Dock.Right);
    var stack=new StackPanel{Margin=new Thickness(0,0,15,0)};line.Children.Add(stack);
    Txt(stack,"TCP   /   1.1.1.1",16,ink,true);Txt(stack,T("probe"),13,muted);
    if(p.Down>0||p.Up>0)Txt(body,$"{p.Tech}    ↓ {p.Down}   ↑ {p.Up} Mbps",14,muted,true);

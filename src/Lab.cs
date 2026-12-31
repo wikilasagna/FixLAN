@@ -23,13 +23,13 @@ partial class MainWindow{
   catch(Exception e)when(!ct.IsCancellationRequested&&e is SocketException or OperationCanceledException){return -1;}
  }
  async Task<Reading> Recorded(Link n,Server host,CancellationToken ct){
-  EnsureOnline();
+  Need(Online.TestHost(host));
   var idle=new List<double>();var loaded=new List<double>();
   var draw=live;draw?.Invoke(0,0);
-  for(int i=0;i<5;i++){idle.Add(await Tick(n,ct));await Task.Delay(100,ct);}
+  if(Online.Has(Service.Tcp))for(int i=0;i<5;i++){idle.Add(await Tick(n,ct));await Task.Delay(100,ct);}
   var progress=new Progress<(double d,double u)>(x=>draw?.Invoke(x.d,x.u));
   var task=Task.Run(()=>n.Measure(host,ct,progress),ct);
-  while(!task.IsCompleted){
+  while(Online.Has(Service.Tcp)&&!task.IsCompleted){
     await Task.WhenAny(task,Task.Delay(120));
     if(task.IsCompleted)break;
     var ms=await Tick(n,ct);if(!task.IsCompleted&&ms>0)loaded.Add(ms);
@@ -106,7 +106,7 @@ partial class MainWindow{
    var good=measurements.Where(v=>v>=0).ToArray();var jitter=good.Zip(good.Skip(1),(x,y)=>Math.Abs(x-y)).Average(); Txt(left,$"Δ   {jitter:F1} ms    ·    ↓   "+(values[3]<0?"—":values[3].ToString("F0")+"%"));
   }
   Btn(left,T("check"),()=>Run(async ct=>{
-   EnsureOnline();var a=new List<double>();for(int i=0;i<10;i++){Info("TCP   "+(i+1)+" / 10");a.Add(await Tick(n,ct));await Task.Delay(140,ct);}
+   Need(Service.Tcp);var a=new List<double>();for(int i=0;i<10;i++){Info("TCP   "+(i+1)+" / 10");a.Add(await Tick(n,ct));await Task.Delay(140,ct);}
    timings=a;diagnosed=n.Id;Render();return a.Count(x=>x>=0)+" / 10 · 1.1.1.1:443";
   }),true);
   Txt(s,T("heuristic"),13,muted);

@@ -36,16 +36,16 @@ record Link(string Id,int Index,string Name,string Type,IPAddress IP,string Gate
    GetBestInterface(0x01010101,out int best);
    return list.OrderByDescending(x=>x.Index==best).ThenByDescending(x=>x.Gateway!="—").ToList();
  }
- public Socket Open(){
-   Online.Require();
+ public Socket Open(Service service=Service.Tcp){
+   Online.Require(service);
    var s=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);
    try{s.SetSocketOption(SocketOptionLevel.IP,(SocketOptionName)31,IPAddress.HostToNetworkOrder(Index));
    s.Bind(new IPEndPoint(IP,0));return s;}catch{s.Dispose();throw;}
  }
- public HttpClient Client(){
-   Online.Require();
+ public HttpClient Client(Service service=Service.Speed){
+   Online.Require(service);
    var handler=new SocketsHttpHandler{UseProxy=false,AllowAutoRedirect=false,ConnectCallback=async(ctx,ct)=>{
-     var s=Open();try{await s.ConnectAsync(ctx.DnsEndPoint.Host,ctx.DnsEndPoint.Port,ct);return new NetworkStream(s,true);}catch{s.Dispose();throw;}
+     var s=Open(service);try{await s.ConnectAsync(ctx.DnsEndPoint.Host,ctx.DnsEndPoint.Port,ct);return new NetworkStream(s,true);}catch{s.Dispose();throw;}
    }};
    return new HttpClient(handler){Timeout=TimeSpan.FromSeconds(25),MaxResponseContentBufferSize=1024*1024};
  }
@@ -62,7 +62,7 @@ record Link(string Id,int Index,string Name,string Type,IPAddress IP,string Gate
    return times.Count==0?"TCP  1.1.1.1:443    0/5":$"TCP   {times.Average():F1} ms     ·     Δ {(times.Count>1?jitter.ToString("F1"):"—")} ms     ·     {times.Count}/5";
  }
  public async Task<(double down,double up,double ms)> Measure(Server server,CancellationToken ct,IProgress<(double down,double up)>? progress=null){
-   using var c=Client();
+   using var c=Client(Online.TestHost(server));
    var clock=Stopwatch.StartNew();
    using(var ping=await c.GetAsync(server.Url(server.pingURL),ct))ping.EnsureSuccessStatusCode();
    var latency=clock.Elapsed.TotalMilliseconds;

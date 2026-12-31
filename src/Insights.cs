@@ -64,7 +64,7 @@ partial class MainWindow{
   return ok.Zip(ok.Skip(1),(x,y)=>Math.Abs(x-y)).DefaultIfEmpty().Average();
  }
  async Task Stability(Link n,CancellationToken ct){
-  EnsureOnline();
+  Need(Service.Tcp);
   var a=new List<double>();
   for(int i=0;i<10;i++){Info("TCP   "+(i+1)+" / 10");a.Add(await Tick(n,ct));await Task.Delay(140,ct);}
   timings=a;diagnosed=n.Id;

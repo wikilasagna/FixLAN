@@ -49,7 +49,7 @@ partial class MainWindow{
   pulse=new Canvas{Width=720,Height=120,Background=B(p.Light?"F4F4FF":"141931")};s.Children.Add(new Viewbox{Height=132,Child=pulse});
   var r=Row(s);
   Btn(r,watched==null?T("start"):T("stop"),()=>{
-   if(watched==null){EnsureOnline();watched=n;samplesMs.Clear();missed=lag=total=0;watch.Start();Track();}else Halt();
+   if(watched==null){Need(Service.Tcp);watched=n;samplesMs.Clear();missed=lag=total=0;watch.Start();Track();}else Halt();
    Render();
   },true);
   Btn(r,"Mini widget",()=>{
@@ -62,7 +62,7 @@ partial class MainWindow{
  }
  async Task<double> DnsTime(Link n,string ip,CancellationToken ct){
   using var local=CancellationTokenSource.CreateLinkedTokenSource(ct);local.CancelAfter(1700);
-  Online.Require();using var udp=new UdpClient(new IPEndPoint(n.IP,0));
+  Online.Require(Online.Dns(ip));using var udp=new UdpClient(new IPEndPoint(n.IP,0));
   udp.Client.SetSocketOption(SocketOptionLevel.IP,(SocketOptionName)31,IPAddress.HostToNetworkOrder(n.Index));
   udp.Connect(IPAddress.Parse(ip),53);
   var query=Convert.FromHexString("000001000001000000000000076578616D706C6503636F6D0000010001");
@@ -80,7 +80,9 @@ partial class MainWindow{
   var output=Txt(s,"");
   Btn(s,T("start"),()=>Run(async ct=>{
    EnsureOnline();
-   var data=await Task.WhenAll(new[]{"1.1.1.1","8.8.8.8","9.9.9.9"}.Select(async ip=>{
+   var allowed=new[]{"1.1.1.1","8.8.8.8","9.9.9.9"}.Where(ip=>Online.Has(Online.Dns(ip))).ToArray();
+   if(allowed.Length==0)return T("services")+" · DNS Race";
+   var data=await Task.WhenAll(allowed.Select(async ip=>{
     var times=new List<double>();for(int i=0;i<3;i++){var ms=await DnsTime(n,ip,ct);if(ms>0)times.Add(ms);}
     return(ip,median:times.Count==0?double.PositiveInfinity:Median(times),count:times.Count);
    }));
@@ -91,7 +93,7 @@ partial class MainWindow{
  void CompareLinks(Link n){
   var s=Card(body);Txt(s,T("compare"),18,ink,true);Txt(s,T("probe"),14,muted);
   var output=Txt(s,"");Btn(s,T("start"),()=>Run(async ct=>{
-   EnsureOnline();output.Text="";
+   Need(Service.Tcp);output.Text="";
    foreach(var x in links){try{output.Text+=x.Name+"    "+await x.Probe(ct)+"\n\n";}catch(SocketException){output.Text+=x.Name+" —\n";}}
    return T("compare");
   }),true);

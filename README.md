@@ -1,4 +1,4 @@
-# FixLAN 2.0 · Beta 5
+# FixLAN 2.0 · Beta 6
 
 [Italiano](README.it.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
@@ -10,8 +10,8 @@ Overview shows a profile-weighted score and TCP stability. The speed page charts
 
 Choose Gaming, Streaming or Work in Optimize to review adapter-specific suggestions. Automatic tuning pauses on failed stability probes, a link below the configured plan or suspected queueing during baseline. Manual changes and DNS are separate. Optional rollback under Profile repeats a poor result twice on the same endpoint. If median throughput falls by more than 15% in either direction, or latency exceeds 130% of baseline plus 10 ms, FixLAN requests administrator confirmation for reversal. This requires a matching backup and unchanged adapter values. DNS is excluded. The separate A/B experiment retains its own rule. Timeouts, refused elevation and missing results can require manual recovery.
 
-## Privacy in Beta 5
-Each launch starts offline. In Profile, clear Local only, save and approve access for the current session to enable network tests. Selecting Local only again revokes consent immediately. The first normal launch migrates recognized Beta 3 data in place to Windows DPAPI. Older builds cannot read the encrypted files. Avoid switching back to Beta 3. Restore any network changes you want to undo before deleting backups.
+## Privacy in Beta 6
+Each launch starts offline. In Profile, approve only the services you need for this session. TCP load monitoring requires separate permission. Selecting Local only again revokes consent immediately. The first normal launch migrates recognized Beta 3 data in place to Windows DPAPI. Older builds cannot read the encrypted files. Avoid switching back to Beta 3. Restore any network changes you want to undo before deleting backups.
 
 IP masking is on by default. No-history mode keeps new results in memory and requires history for tests that cross a reboot. Saved preferences and recovery backups remain encrypted. Existing history is not deleted. See PRIVACY.md for details.
 
@@ -21,7 +21,7 @@ Enable GitHub checks in Profile for automatic checks when opting into online mod
 
 ## Get started
 1. Download the Windows ZIP matching System > About > System type. Choose x64 for most Intel/AMD PCs, arm64 for Windows on ARM or x86 for 32-bit Windows. ARM64 is experimental.
-2. Compare `Get-FileHash .\FixLAN-2.0.0-beta.5-win-x64.zip` with SHA256SUMS.txt for your download. Binaries are unsigned. Extract the archive and launch FixLAN.exe as a standard user. The .NET runtime is included.
+2. Compare `Get-FileHash .\FixLAN-2.0.0-beta.6-win-x64.zip` with SHA256SUMS.txt for your download. Binaries are unsigned. Extract the archive and launch FixLAN.exe as a standard user. The .NET runtime is included.
 3. Check the adapter and record your existing settings. Start with read-only inspection. Online tests use data. Review each proposed operation before approving elevation. Changes may disconnect you. Avoid remote sessions and managed PCs. Keep backups for restore.
 
 ## Build from the repository
@@ -37,3 +37,9 @@ Pop-Location
 ```
 
 See docs/TESTS.md in the repository for coverage. FixLAN is distributed under GPL-3.0-only without warranty. See LICENSE and THIRD-PARTY.md.
+
+## Code signing policy
+
+[Roles and signing rules](CODE_SIGNING_POLICY.md) · [Uninstall](UNINSTALL.md) · [Demo screenshot](https://github.com/wikilasagna/FixLAN/blob/main/docs/overview.png)
+
+Beta 6 includes an inventory in CycloneDX format. Windows executables remain unsigned.

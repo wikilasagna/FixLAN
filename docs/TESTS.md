@@ -1,3 +1,9 @@
+# Beta 6 validation
+
+Two local passes on one Windows PC. The first used published binaries and the second used extracted ZIPs. Windows x64 and x86 processes passed demo, Profile, Lab, comparison, animation and read-only adapter inspection. The second pass also exercised history, tuning, atlas and dark mode. Adapter apply, stale state and restore were simulated. Reviewed service authorization logic and exercised permission combinations with synthetic data. Checked PE architecture, version and inventory hashes for all three packages. Restore included NuGet audit with warnings as errors.
+
+Still untested on physical ARM64 and 32-bit Windows, other drivers, privileged changes, live speed measurements, packet capture and SignPath signing. No guarantee of anonymity or performance improvement.
+
 # Beta 5 validation
 
 Release checks use a single Windows host and synthetic demo measurements. Run the tests on both native output and extracted ZIPs. On x64 and x86 start FixLAN.exe with --check --demo --profile, --check --demo --lab, --check --demo --compare, --check --inspect and --animation-test. Wait for exit code 0. The inspection is read-only. Run Test-Adapter.ps1 from src for mocked adapter tests.
