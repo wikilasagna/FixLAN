@@ -6,7 +6,7 @@
 <link rel="alternate" hreflang="it" href="https://wikilasagna.github.io/FixLAN/it.html"><link rel="alternate" hreflang="en" href="https://wikilasagna.github.io/FixLAN/">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 </head><body>
-<nav><a class="brand" href="./"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Features</a><a class="wide" href="#download">Download</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><a class="lang" href="it.html" lang="it">IT</a></nav>
+<nav><a class="brand" href="./"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Features</a><a class="wide" href="#download">Download</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><a class="lang" href="it.html?gallery=2" lang="it">IT</a></nav>
 <main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 6</small>
 <h1>Your network,<br><em>under control.</em></h1>
 <p>Measure your speed, track down slowdowns and see what changes when you tune your network with FixLAN.</p>
@@ -49,7 +49,7 @@ const langLink=document.querySelector('.lang')
 const target=langLink.getAttribute('href')
 const slides=['overview','compare','lab']
 buttons.forEach((b,i)=>b.onclick=()=>{
- langLink.href=target+'?slide='+slides[i]+'#tour'
+ langLink.href=target+'&slide='+slides[i]+'#tour'
  buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
  const file=['overview','compare','lab'][i]+'-en.png'
  const img=preview.querySelector('img')
