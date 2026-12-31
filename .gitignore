@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+dist/
+.vs/
+*.user
+*.log
+*.pfx
+.env*
+*.exe
+*.zip
+*.json
+!src/Land.json

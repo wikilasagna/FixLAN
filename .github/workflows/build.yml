@@ -1,0 +1,32 @@
+name: Windows beta
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        arch: [x64, x86, arm64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore src/FixLAN.csproj -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+      - run: dotnet publish src/FixLAN.csproj --no-restore -c Release -r win-${{ matrix.arch }} -o artifacts/win-${{ matrix.arch }} -warnaserror
+      - working-directory: src
+        run: ./Test-Adapter.ps1
+      - if: matrix.arch != 'arm64'
+        run: |
+          $p = Start-Process -FilePath 'artifacts/win-${{ matrix.arch }}/FixLAN.exe' -ArgumentList '--check --demo --lab' -PassThru -Wait -WindowStyle Hidden
+          exit $p.ExitCode
+      - run: ./Package.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: FixLAN-${{ matrix.arch }}
+          path: dist/*.zip
+          if-no-files-found: error
