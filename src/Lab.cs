@@ -58,7 +58,7 @@ partial class MainWindow{
    for(int i=0;i<values.Length;i++)if(values[i]>=0){sum+=weights[i]*values[i];count+=weights[i];}
    return (int)Math.Round(sum/count);
  }
- string[] Modes=>[T("balance"),"Gaming","Streaming",T("work"),"Download","Eco",T("auto")];
+ string[] Modes=>[T("balance"),T("game"),T("stream"),T("work"),T("downLabel"),T("eco"),T("auto")];
  int ActualMode()=>p.Use==6?(timings.Any(x=>x<0)?3:Median(timings)>55?1:0):p.Use;
  void SetDemo(Link n){
    timings=[15,18,16,22,17,14,17,15,16,14];diagnosed=n.Id;
@@ -83,7 +83,7 @@ partial class MainWindow{
  }
  void Lab(Link n){
   var nav=new WrapPanel{Margin=new Thickness(0,0,0,10)};body.Children.Add(nav);
-  var titles=new[]{"Score",T("monitor"),T("history"),"Wi-Fi","DNS",T("compare"),T("restore")};
+  var titles=new[]{T("scoreLabel"),T("monitor"),T("history"),"Wi-Fi","DNS",T("compare"),T("restore")};
   for(int j=0;j<titles.Length;j++){int k=j;Btn(nav,titles[j],()=>{labTab=k;note="";Render();},labTab==k);}
   if(labTab==1){MonitorPanel(n);return;}
   if(labTab==2){History(n);return;}
@@ -99,7 +99,7 @@ partial class MainWindow{
   var header=new DockPanel();s.Children.Add(header);
   var radar=new StackPanel();DockPanel.SetDock(radar,Dock.Right);header.Children.Add(radar);Radar(radar,values);
   var left=new StackPanel();header.Children.Add(left);
-  Txt(left,"FixLAN Score   ·   "+Modes[ActualMode()],18,ink,true);
+  Txt(left, "FixLAN "+T("scoreLabel")+"   ·   "+Modes[ActualMode()],18,ink,true);
   Txt(left,score<0?"— / 100":score+" / 100",34,accent,true);
   if(values.Length>0){
    Txt(left,$"TCP   {Median(measurements.Where(v=>v>=0)):N1} ms     ·     OK   {values[2]:F0}%");
@@ -110,7 +110,7 @@ partial class MainWindow{
    timings=a;diagnosed=n.Id;Render();return a.Count(x=>x>=0)+" / 10 · 1.1.1.1:443";
   }),true);
   Txt(s,T("heuristic"),13,muted);
-  var d=Card(body);Txt(d,"Network Doctor",18,ink,true);
+  var d=Card(body);Txt(d,T("doctor"),18,ink,true);
   Txt(d,"Internet    →    "+n.Gateway+"    →    "+n.Type+"    →    PC",17,accent,true);
   if(n.Speed>0&&p.Down>n.Speed/1000000)Txt(d,T("bottle")+$"   {n.Speed/1000000} < {p.Down} Mbps",15,ink,true);
   else if(lastSample is {Contract:>0}&&lastSample.Down<lastSample.Contract*.65)Txt(d,T("slow"));

@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/logo.svg" width="72" alt=""></p>
-<h1 align="center">FixLAN 2.0 · Beta 6</h1>
+<h1 align="center">FixLAN 2.0 · Beta 7</h1>
 <p align="center"><strong>Diagnostica di rete e ottimizzazione guidata per Windows</strong></p>
 <p align="center">
   <a href="https://wikilasagna.github.io/FixLAN/it.html">Sito ufficiale</a> ·
-  <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6">Download</a> ·
+  <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7">Download</a> ·
   <a href="README.md">English</a> ·
   <a href="PRIVACY.it.md">Privacy</a> ·
   <a href="SECURITY.md">Sicurezza</a>
@@ -11,7 +11,7 @@
 
 Misura la connessione prima e dopo ogni modifica. Scegli i parametri della scheda oppure valuta i suggerimenti automatici. FixLAN parte offline e ti lascia scegliere quali servizi abilitare a ogni avvio.
 
-**Windows** · [x64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x64.zip) · [ARM64 sperimentale](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-arm64.zip) · [x86](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x86.zip) · [SHA-256](https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6)
+**Windows** · [x64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x64.zip) · [ARM64 sperimentale](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-arm64.zip) · [x86](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x86.zip) · [SHA-256](https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7)
 
 > Beta senza firma Windows. Verifica gli hash e conserva i backup. Le modifiche possono interrompere la connessione.
 
@@ -21,10 +21,16 @@ Misura la connessione prima e dopo ogni modifica. Scegli i parametri della sched
 
 *Dati dimostrativi. Seleziona una schermata per ingrandirla. I miglioramenti non sono garantiti.*
 
-## Privacy nella Beta 6
+## Lingue
+
+Italiano · English · Français · Deutsch · Español · Português · 简体中文 · 日本語 · 한국어
+
+In Profilo scegli lingua e paese separatamente. I messaggi di Windows e dei driver possono seguire le impostazioni del sistema. Il cinese usa i caratteri semplificati.
+
+## Privacy nella Beta 7
 Ogni avvio è in modalità locale. In Profilo autorizza solo i servizi necessari per la sessione. Il monitoraggio TCP richiede un permesso separato. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
 
-La Beta 6 maschera gli IPv4 locali, il gateway e i DNS nelle viste principali. In Profilo puoi disattivare la cronologia per i nuovi test. Le vecchie misure restano sul disco e i backup di ripristino rimangono cifrati. I confronti che richiedono un riavvio necessitano della cronologia.
+La Beta 7 maschera gli IPv4 locali, il gateway e i DNS nelle viste principali. In Profilo puoi disattivare la cronologia per i nuovi test. Le vecchie misure restano sul disco e i backup di ripristino rimangono cifrati. I confronti che richiedono un riavvio necessitano della cronologia.
 
 ## Diagnosi e ottimizzazione
 

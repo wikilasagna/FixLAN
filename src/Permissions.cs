@@ -35,25 +35,25 @@ static class Online {
 }
 
 partial class MainWindow{
- const int NoticeRevision=6;
+ const int NoticeRevision=7;
  string ServiceName(Service service)=>service switch{
   Service.Speed=>"LibreSpeed · "+T("test"),
   Service.Custom=>"HTTPS · "+T("customEndpoint"),
   Service.Tcp=>"Cloudflare · TCP 1.1.1.1",
   Service.Location=>"IPinfo · "+T("country")+" / ISP",
   Service.GitHub=>"GitHub · "+T("update"),
-  _=>"DNS Race · "+service
+  _=>T("dnsRace")+" · "+service
  };
  void Need(Service service){
   EnsureOnline();
   if(!Online.Has(service))throw new InvalidOperationException(T("profile")+" → "+T("services")+" → "+ServiceName(service));
  }
- static string Notice(bool italian){
-  using var reader=new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream(italian?"notice.it":"notice.en")!);
+ static string Notice(string lang){
+  using var reader=new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("notice."+lang)!);
   return reader.ReadToEnd();
  }
  static bool NoticeTests()=>new Pref().NoticeVersion==0&&new Pref().LocalOnly&&
-  new[]{Notice(true),Notice(false)}.All(t=>new[]{"LibreSpeed","Cloudflare","Google","Quad9","IPinfo","GitHub","DPAPI"}.All(k=>t.Contains(k,StringComparison.OrdinalIgnoreCase)));
+  Strings.Codes.Select(Notice).All(t=>new[]{"LibreSpeed","Cloudflare","Google","Quad9","IPinfo","GitHub","DPAPI"}.All(k=>t.Contains(k,StringComparison.OrdinalIgnoreCase)));
  void ShowNotice(bool first,bool preview=false){
   var dialog=new Window{Title="FixLAN · "+T("dataPrivacy"),Width=Math.Min(700,SystemParameters.WorkArea.Width-18),
    Height=Math.Min(655,SystemParameters.WorkArea.Height-22),Background=Background,FontFamily=FontFamily,FontSize=14,
@@ -67,7 +67,7 @@ partial class MainWindow{
   Btn(bottom,first?T("stayLocal"):T("closeNotice"),()=>dialog.DialogResult=true,true);
   bool configure=false;
   if(first)Btn(bottom,T("services"),()=>{configure=true;dialog.DialogResult=true;});
-  var text=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Text=Notice(p.Lang==0),Foreground=ink,Background=card,
+  var text=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Text=Notice(Strings.Codes[p.Lang]),Foreground=ink,Background=card,
    VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(14),BorderThickness=new Thickness(0)};
   layout.Children.Add(text);
   if(preview){

@@ -1,4 +1,4 @@
-# Privacy · FixLAN 2.0 Beta 6
+# Privacy · FixLAN 2.0 Beta 7
 
 Reading this policy grants no network access. Select individual services in Profile and save to confirm. Clear an individual selection to revoke it immediately. Each permission expires on exit. TCP probes, LibreSpeed, a custom HTTPS speed endpoint, IPinfo, each of three DNS race resolvers and GitHub have separate controls. External hosts may record IP, requests and timing. Review the policies of individual test server operators. FixLAN does not send your history to the developer.
 

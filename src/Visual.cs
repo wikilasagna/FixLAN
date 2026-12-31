@@ -108,7 +108,7 @@ partial class MainWindow{
     Txt(h,title,14,muted,true).Margin=new Thickness(10,6,0,4);
     Txt(s,v,v.Length>20?15:19,ink,true).Margin=new Thickness(0,10,0,0);
    }
-   Field("Gateway",n.Gateway,"\uE968","FFA956","FF6183");Field("DNS IPv4",n.Dns==""?"—":n.Dns,"\uE774","5ADEBB","159CA6");Field("MTU",n.Mtu+" B","\uE9D9","9B8CFF","5954F7");
+   Field(T("gateway"),n.Gateway,"\uE968","FFA956","FF6183");Field("DNS IPv4",n.Dns==""?"—":n.Dns,"\uE774","5ADEBB","159CA6");Field("MTU",n.Mtu+" B","\uE9D9","9B8CFF","5954F7");
    Live(n);Quality(body,n);
   var s=Card(body);var line=new DockPanel();s.Children.Add(line);
    var btn=Btn(line,T("check")+"   →",()=>{Need(Service.Tcp);Run(n.Probe);},true);DockPanel.SetDock(btn,Dock.Right);

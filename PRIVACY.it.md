@@ -1,4 +1,4 @@
-FixLAN 2.0 Beta 6 · Informativa sulla privacy
+FixLAN 2.0 Beta 7 · Informativa sulla privacy
 
 Ogni avvio è in modalità locale. Leggere questa informativa non autorizza alcun servizio. In Profilo scegli i servizi necessari e salva per confermare. Il consenso dura fino alla chiusura. Togli la spunta per revocarlo o scegli Solo locale per bloccare tutte le nuove connessioni di FixLAN. Le operazioni già effettuate non sono annullabili. Le impostazioni di Windows e il traffico delle altre applicazioni restano indipendenti.
 

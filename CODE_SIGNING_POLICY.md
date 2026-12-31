@@ -1,6 +1,6 @@
 # Code signing policy
 
-FixLAN 2.0 Beta 6 ships without Windows Authenticode signatures. SignPath approval is pending a future application. The detached signature on SHA256SUMS.txt authenticates the project update key only. See [Security](SECURITY.md).
+FixLAN 2.0 Beta 7 ships without Windows Authenticode signatures. The SignPath Foundation application has been submitted. No approval or signature is claimed. The detached signature on SHA256SUMS.txt authenticates the project update key only. See [Security](SECURITY.md).
 
 ## Team and responsibilities
 

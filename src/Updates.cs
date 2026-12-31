@@ -6,7 +6,7 @@ using System.Windows;
 static class Updates {
  public const string PublicKey="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6CJFFB0Nk/9ItKMFFeKMGSDehddNUSzV5swQZFOosgxM7TaLx2WE1VcrElBHSc0gIu7d5jb8V9rUenQosTxl1w==";
  const string Project="wikilasagna/FixLAN";
- internal const string Current="v2.0.0-beta.6";
+ internal const string Current="v2.0.0-beta.7";
  static readonly Regex Tag=new(@"^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})(?:-beta\.([1-9][0-9]{0,4}))?\z",RegexOptions.CultureInvariant);
  static Version? Parse(string tag){
   var m=Tag.Match(tag);

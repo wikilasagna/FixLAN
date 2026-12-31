@@ -16,8 +16,8 @@ static class Guard{
   if(!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))return false;
   var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>Guid.TryParse(n.Id,out var g)&&g==id);
   if(nic==null)return false;
-  int i=Array.IndexOf(Strings.Codes,CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-  return MessageBox.Show(nic.Name+"\n"+id+"\n\n"+details+"\n\n"+Strings.Table["warn"][i<0?1:i],"FixLAN · Administrator",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
+  int i=Strings.LanguageIndex(CultureInfo.CurrentUICulture);
+  return MessageBox.Show(nic.Name+"\n"+id+"\n\n"+details+"\n\n"+Strings.Table["warn"][i<0?1:i],"FixLAN · "+Strings.Table["admin"][i],MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
  }
  public static bool Endpoint(string? input)=>input is {Length:>0 and <=512}&&Uri.TryCreate(input,UriKind.Absolute,out var u)&&u.Scheme=="https"&&u.UserInfo==""&&u.Query==""&&u.Fragment==""&&!u.IsLoopback;
  public static Pref Clean(Pref p){

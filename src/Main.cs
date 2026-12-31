@@ -12,7 +12,7 @@ record Pref {
  public bool Rollback{get;set;}
  public bool UpdateChecks{get;set;}
  [System.Text.Json.Serialization.JsonIgnore] public bool LocalOnly{get;set;}=true;
- public int Lang{get;set;}=Array.IndexOf(Codes,CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is int i && i>=0?i:1;
+ public int Lang{get;set;}=LanguageIndex(CultureInfo.CurrentUICulture);
  public string Country{get;set;}=RegionInfo.CurrentRegion.TwoLetterISORegionName;
  public string Provider{get;set;}="";
  public string Tech{get;set;}="—";
@@ -71,7 +71,8 @@ partial class MainWindow:Window{
     }
     if(args.Contains("--demo")){w.log.Clear();w.target=null;
      w.demo=true;
-     w.p=new Pref{Lang=0,Light=!args.Contains("--dark"),Provider="Fibra Demo",Tech="FTTH",Down=1000,Up=300};
+     var demoLang=Array.IndexOf(Codes,args.FirstOrDefault(x=>x.StartsWith("--demo-lang="))?.Substring(12));w.p=new Pref{Lang=demoLang<0?0:demoLang,Light=!args.Contains("--dark"),Provider="Demo",Tech="FTTH",Down=1000,Up=300};
+     CultureInfo.CurrentCulture=CultureInfo.CreateSpecificCulture(Codes[w.p.Lang]);
      w.link=new Link(Guid.Empty.ToString("B"),1,"Ethernet","Ethernet",IPAddress.Parse("192.0.2.18"),"192.0.2.1","1.1.1.1, 1.0.0.1",1000000000,1500);
      if(!w.p.LocalOnly)return 9;
      try{using var client=w.link.Client();return 10;}catch(InvalidOperationException){}
@@ -93,27 +94,27 @@ partial class MainWindow:Window{
      var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
      using var file=File.Create(w.labTab==2?"history.png":w.page==4?"lab.png":args.Contains("--atlas")?"atlas.png":w.page==2?"tuning.png":w.page==1?"compare.png":args.Contains("--dark")?"dark.png":args.Contains("--profile")?"profile.png":"demo.png");png.Save(file);
     }
-    for(int l=0;l<6;l++){
+    for(int l=0;l<Codes.Length;l++){
       w.p.Lang=l;w.p.Light=l%2==0;
       if(w.demo)w.ShowNotice(true,true);
       for(int i=0;i<pages.Length;i++){w.page=i;w.Render();w.Measure(new Size(1080,820));w.Arrange(new Rect(0,0,1080,820));}
     }
     if(w.demo){
      w.page=4;
-     for(int l=0;l<6;l++)for(int j=0;j<7;j++){
+     for(int l=0;l<Codes.Length;l++)for(int j=0;j<7;j++){
       w.labTab=j;w.p.Lang=l;w.Render();
       var panel=(FrameworkElement)w.Content;panel.Measure(new Size(930,780));panel.Arrange(new Rect(0,0,930,780));panel.UpdateLayout();
      }
      w.p.LocalOnly=true;try{w.EnsureOnline();return 8;}catch(InvalidOperationException){}
     }
-    return Table.Values.All(x=>x.Length==6)&&SettingsApi.Valid("1.1.1.1,1.0.0.1")&&!SettingsApi.Valid("wrong")?0:3;
+    return Codes.Length==Names.Length&&Codes.Distinct().Count()==Codes.Length&&Codes.Select((c,i)=>LanguageIndex(CultureInfo.GetCultureInfo(c))==i).All(x=>x)&&Table.Values.All(x=>x.Length==Codes.Length&&!x.Any(string.IsNullOrWhiteSpace))&&SettingsApi.Valid("1.1.1.1,1.0.0.1")&&!SettingsApi.Valid("wrong")?0:3;
    }
    w.ContentRendered+=(_,_)=>{if(!w.resumed){w.resumed=true;if(w.p.NoticeVersion!=NoticeRevision)w.ShowNotice(true);w.Resume();}};
    return w.Launch(app);
   }catch(Exception e){if(!args.Any())MessageBox.Show(e.Message,"FixLAN");else if(args[0]=="--check"){try{File.WriteAllText("check.log",e.GetType().Name+" "+e.Message);}catch{}}return 1;}
  }
  MainWindow(){
-  Title="FixLAN  2.0 Beta 6";Width=1060;Height=830;MinWidth=930;MinHeight=590;
+  Title="FixLAN  2.0 Beta 7";Width=1060;Height=830;MinWidth=930;MinHeight=590;
   MaxHeight=SystemParameters.WorkArea.Height;WindowStartupLocation=WindowStartupLocation.CenterScreen;FontFamily=new FontFamily("Segoe UI");FontSize=14;
   try{p=JsonSerializer.Deserialize<Pref>(Vault.Read(Profile))??new();p=Guard.Clean(p);profileReadable=true;}catch{p=new Pref{LocalOnly=true};}
   Closing+=(_,e)=>{if(op!=null){e.Cancel=true;op.Cancel();}};
@@ -180,7 +181,7 @@ partial class MainWindow:Window{
   var header=new DockPanel{Margin=new Thickness(34,16,30,14)};
   DockPanel.SetDock(header,Dock.Top);grid.Children.Add(header);
   header.Children.Add(Logo());Txt(header,"FixLAN",25,ink,true).VerticalAlignment=VerticalAlignment.Center;
-  var version=Txt(header,"  β6",13,accent,true);version.VerticalAlignment=VerticalAlignment.Center;
+  var version=Txt(header,"  β7",13,accent,true);version.VerticalAlignment=VerticalAlignment.Center;
   sidebar=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(sidebar);
   for(int i=0;i<pages.Length;i++){int j=i;Btn(sidebar,T(pages[i]),()=>{page=j;note="";Render();},page==i,true);}
   var footer=new DockPanel{Margin=new Thickness(32,0,32,14)};DockPanel.SetDock(footer,Dock.Bottom);grid.Children.Add(footer);
@@ -361,12 +362,3 @@ partial class MainWindow:Window{
   param.SelectionChanged+=(_,_)=>Change();Change();
  }
 }
-
-
-
-
-
-
-
-
-

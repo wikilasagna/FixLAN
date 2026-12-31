@@ -4,9 +4,9 @@ param(
  [Parameter(Mandatory)][string]$Output
 )
 $ErrorActionPreference='Stop'
-$version='2.0.0-beta.6'
+$version='2.0.0-beta.7'
 $info=(Get-Item -LiteralPath $Binary).VersionInfo
-if($info.ProductName -cne 'FixLAN' -or $info.ProductVersion -cne $version -or $info.FileVersion -ne '2.0.0.6'){throw 'Invalid FixLAN metadata'}
+if($info.ProductName -cne 'FixLAN' -or $info.ProductVersion -cne $version -or $info.FileVersion -ne '2.0.0.7'){throw 'Invalid FixLAN metadata'}
 $deps=Get-Content "$PSScriptRoot/src/bin/Release/net10.0-windows/win-$Arch/FixLAN.deps.json" -Raw | ConvertFrom-Json
 $names=$deps.libraries.PSObject.Properties.Name
 if("FixLAN/$version" -notin $names){throw 'Dependency graph mismatch'}

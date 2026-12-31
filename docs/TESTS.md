@@ -1,3 +1,11 @@
+# Beta 7 validation
+
+Two Windows passes on one PC. The first used the x64 and x86 published executables. The second used the files extracted from each release ZIP. Both exercised the demo UI, animations, adapter inspection (read only), local storage, update signature and hash checks, network permission isolation, and simulated apply, stale-state rejection and restore. The second also covered history, tuning, the server map and dark mode. No live network settings were changed.
+
+Both processes rendered all app pages, privacy notices and Lab tabs in nine languages during demo self-tests. Checked language indices and translation counts. Generated 27 localized screenshots with synthetic data. Checked site selections and corresponding image paths for each language. Release checks include PE architecture, version, inventory hashes and NuGet audit.
+
+Not covered: native ARM64 hardware, a 32-bit Windows installation, all Windows versions or drivers, live speed and elevated changes, packet capture, independent linguistic review and Windows code signing. Service providers can still see public IPs. The checks are not a guarantee of security, anonymity or performance.
+
 # Beta 6 validation
 
 Two local passes on one Windows PC. The first used published binaries and the second used extracted ZIPs. Windows x64 and x86 processes passed demo, Profile, Lab, comparison, animation and read-only adapter inspection. The second pass also exercised history, tuning, atlas and dark mode. Adapter apply, stale state and restore were simulated. Reviewed service authorization logic and exercised permission combinations with synthetic data. Checked PE architecture, version and inventory hashes for all three packages. Restore included NuGet audit with warnings as errors.

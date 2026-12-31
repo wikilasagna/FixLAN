@@ -108,8 +108,8 @@ partial class MainWindow{
     Txt(col,$"{start:N1}   →   {end:N1} Mbps",14,ink,true);
     Rise(tile);
    }
-   Gain("↓  Download",a.Value.down,b.down,accent);
-   Gain("↑  Upload",a.Value.up,b.up,B(p.Light?"C03F59":"FFAE87"));
+   Gain("↓  "+T("downLabel"),a.Value.down,b.down,accent);
+   Gain("↑  "+T("upLabel"),a.Value.up,b.up,B(p.Light?"C03F59":"FFAE87"));
   }
   var chart=new Bars{Height=128,Light=p.Light,Paired=true};s.Children.Add(chart);
   chart.Draw(a.HasValue?[a.Value,b]:[b],motion);

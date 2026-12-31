@@ -52,7 +52,7 @@ partial class MainWindow{
    if(watched==null){Need(Service.Tcp);watched=n;samplesMs.Clear();missed=lag=total=0;watch.Start();Track();}else Halt();
    Render();
   },true);
-  Btn(r,"Mini widget",()=>{
+  Btn(r,T("widget"),()=>{
    widget?.Close();var panel=new StackPanel{Margin=new Thickness(10)};
    widgetLabel=Txt(panel,"",13,ink,true);
    widget=new Window{Title="FixLAN · TCP",Owner=this,Width=420,Height=98,Topmost=true,Content=panel,Background=card};
@@ -75,19 +75,19 @@ partial class MainWindow{
   return -1;
  }
  void DnsRace(Link n){
-  var s=Card(body);Txt(s,"DNS Race    ·    example.com    /    UDP 53",18,ink,true);
+  var s=Card(body);Txt(s,T("dnsRace")+"    ·    example.com    /    UDP 53",18,ink,true);
   Txt(s,T("dnsnote"),14,muted);
   var output=Txt(s,"");
   Btn(s,T("start"),()=>Run(async ct=>{
    EnsureOnline();
    var allowed=new[]{"1.1.1.1","8.8.8.8","9.9.9.9"}.Where(ip=>Online.Has(Online.Dns(ip))).ToArray();
-   if(allowed.Length==0)return T("services")+" · DNS Race";
+   if(allowed.Length==0)return T("services")+" · "+T("dnsRace");
    var data=await Task.WhenAll(allowed.Select(async ip=>{
     var times=new List<double>();for(int i=0;i<3;i++){var ms=await DnsTime(n,ip,ct);if(ms>0)times.Add(ms);}
     return(ip,median:times.Count==0?double.PositiveInfinity:Median(times),count:times.Count);
    }));
    output.Text=string.Join("\n\n",data.OrderByDescending(x=>x.count).ThenBy(x=>x.median).Select(x=>x.ip+"    ·    "+(x.count==0?"—":x.median.ToString("F1")+" ms")+"    ·    "+x.count+"/3"));
-   return "DNS Race";
+   return T("dnsRace");
   }),true);
  }
  void CompareLinks(Link n){
