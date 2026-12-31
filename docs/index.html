@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixLAN — Windows network diagnostics and tuning</title>
+<meta name="description" content="Pick adapter settings yourself or review automatic suggestions. Compare tests before and after to see whether download, upload and latency improved or got worse.">
+<link rel="alternate" hreflang="it" href="https://wikilasagna.github.io/FixLAN/it.html"><link rel="alternate" hreflang="en" href="https://wikilasagna.github.io/FixLAN/">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<nav><a class="brand" href="./"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Features</a><a class="wide" href="#download">Download</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><a class="lang" href="it.html" lang="it">IT</a></nav>
+<main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 6</small>
+<h1>Your network,<br><em>under control.</em></h1>
+<p>Measure your speed, track down slowdowns and see what changes when you tune your network with FixLAN.</p>
+<div class="row"><a class="btn" href="#download"><svg viewBox="0 0 20 20" fill="white" aria-hidden="true"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></svg>Download for Windows</a><a href="#tour">Explore ↓</a></div>
+</div><svg viewBox="0 0 540 440" aria-hidden="true">
+<defs>
+<linearGradient id="top" x2=".95" y2=".6"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c3ff"/></linearGradient>
+<linearGradient id="base"><stop stop-color="#bd92ff"/><stop offset=".5" stop-color="#805cff"/><stop offset="1" stop-color="#3223cc"/></linearGradient>
+<linearGradient id="violet" x2=".9" y2=".4"><stop stop-color="#917cff"/><stop offset=".6" stop-color="#6341ff"/><stop offset="1" stop-color="#4620db"/></linearGradient>
+<linearGradient id="hot" x2=".65" y2="1"><stop stop-color="#ffb365"/><stop offset="1" stop-color="#ff377a"/></linearGradient>
+<path id="face" d="M99 254Q80 243 100 233L251 164Q269 156 289 164L440 233Q460 243 441 254L288 325Q270 333 252 325Z"/>
+<path id="side" d="M90 243V268Q90 276 102 282L251 352Q270 360 289 352L438 282Q450 276 450 268V243Z"/>
+</defs>
+<g fill="none" stroke="white" opacity=".65"><path d="M-120 376C110 395 180 -68 640 62"/><path d="M-40 417C180 347 184 -25 640 104"/></g>
+<use href="#face" fill="#3820ac" transform="translate(0 74)" style="filter:blur(19px);opacity:.45"/>
+<g style="filter:drop-shadow(0 10px 8px #3923bf30)">
+<use href="#side" y="34" fill="url(#base)"/><use href="#face" y="34" fill="#eeeaff" stroke="#fff" stroke-width="3"/>
+<use href="#side" fill="url(#top)"/><use href="#face" fill="url(#top)" stroke="white" stroke-width="3"/>
+<g fill="white" transform="translate(316 316) skewY(-25)"><circle r="4" fill="#22ffd0"/><circle cx="17" r="4"/><circle cx="34" r="4"/></g>
+</g>
+<g class="float"><path fill="url(#hot)" d="M40 143l21-41 22 41Z"/><g transform="translate(451 150)"><path fill="white" d="M0 0l25-13L50 0 25 13Z"/><path fill="url(#base)" d="M0 0l25 13L50 0v26L25 39 0 26Z"/></g></g>
+<g fill="none" stroke="url(#violet)" stroke-linecap="round" stroke-width="26" style="filter:drop-shadow(0 7px 0 #4420be6b) drop-shadow(0 11px 6px #30209745)">
+<path class="wave outer" d="M149 133Q270 18 391 133"/><path class="wave middle" d="M188 173Q270 94 352 173"/><path class="wave" d="M228 212Q270 168 312 212"/></g>
+<circle cx="270" cy="252" r="16" fill="url(#hot)"/></svg></section>
+<section id="tour"><small>Inside FixLAN</small><h2>Make sense of the numbers</h2>
+<div class="tabs"><button aria-pressed="true">Overview</button><button aria-pressed="false">Compare</button><button aria-pressed="false">Lab</button></div>
+<div class="preview"><a id="zoom" href="overview.png"><img alt="FixLAN · Overview" src="overview.png"></a>
+<article><div class="bars" aria-hidden="true"><i style="height:45px;animation-delay:-0s"></i><i style="height:21px;animation-delay:-0.8s"></i><i style="height:66px;animation-delay:-1.6s"></i><i style="height:33px;animation-delay:-2.4000000000000004s"></i><i style="height:50px;animation-delay:-3.2s"></i><i style="height:18px;animation-delay:-4s"></i><i style="height:72px;animation-delay:-4.800000000000001s"></i><i style="height:37px;animation-delay:-5.6000000000000005s"></i></div>
+<div aria-live="polite"><h3>Watch traffic in real time</h3><p>Select your Ethernet or Wi-Fi adapter and follow incoming and outgoing traffic. The local link speed tells you how fast your PC connects to the router.</p></div><small>Demo data · Italian interface</small></article></div></section>
+<section id="download"><small>FixLAN 2.0 Beta 6 · GPL-3.0</small><h2>Choose your Windows build</h2>
+<p>Choose x64 for most Intel and AMD PCs. Check your system type under Settings → System → About.</p>
+<div class="row"><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x64.zip">↓ x64 · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-arm64.zip">↓ ARM64 (experimental) · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x86.zip">↓ x86 · ZIP</a></div>
+<p class="note">Beta executables are not Windows-signed. Verify the <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6">SHA-256 checksums</a> before extracting the ZIP and running FixLAN.exe. Adapter changes can disconnect you. Keep your backups.</p>
+<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Restore and uninstall ↗</a></section></main>
+<footer><span>FixLAN · Open source · GPL-3.0</span><a href="https://github.com/wikilasagna/FixLAN/blob/main/PRIVACY.md">App privacy</a><a href="https://github.com/wikilasagna/FixLAN/issues">Feedback</a><a href="https://github.com/wikilasagna/FixLAN/blob/main/SECURITY.md">Security</a></footer>
+<script>
+const titles=["Watch traffic in real time","Did that change help?","Investigate quality drops"], descriptions=["Select your Ethernet or Wi-Fi adapter and follow incoming and outgoing traffic. The local link speed tells you how fast your PC connects to the router.","Pick adapter settings yourself or review automatic suggestions. Compare tests before and after to see whether download, upload and latency improved or got worse.","Check stability, compare networks and explore past results. FixLAN starts offline. You decide which online services to allow for each session."]
+const buttons=document.querySelectorAll('button'), preview=document.querySelector('.preview')
+buttons.forEach((b,i)=>b.onclick=()=>{
+ buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
+ const file=['overview','compare','lab'][i]+'.png'
+ const img=preview.querySelector('img')
+ img.src=file
+ img.alt='FixLAN · '+b.textContent
+ img.parentElement.href=file
+ preview.querySelector('h3').textContent=titles[i]
+ preview.querySelector('p').textContent=descriptions[i]
+ preview.classList.remove('enter')
+ void preview.offsetWidth
+ preview.classList.add('enter')
+})
+</script></body></html>

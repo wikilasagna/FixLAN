@@ -1,6 +1,25 @@
-# FixLAN 2.0 · Beta 6
+<p align="center"><img src="docs/logo.svg" width="72" alt=""></p>
+<h1 align="center">FixLAN 2.0 · Beta 6</h1>
+<p align="center"><strong>Diagnostica di rete e ottimizzazione guidata per Windows</strong></p>
+<p align="center">
+  <a href="https://wikilasagna.github.io/FixLAN/it.html">Sito ufficiale</a> ·
+  <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6">Download</a> ·
+  <a href="README.md">English</a> ·
+  <a href="PRIVACY.it.md">Privacy</a> ·
+  <a href="SECURITY.md">Sicurezza</a>
+</p>
 
-Analizza la scheda di rete, scegli i parametri manualmente o valuta i suggerimenti automatici. Confronta le misure prima e dopo e consulta Lab. Paese e lingua si impostano separatamente. La velocità può oscillare anche senza modifiche.
+Misura la connessione prima e dopo ogni modifica. Scegli i parametri della scheda oppure valuta i suggerimenti automatici. FixLAN parte offline e ti lascia scegliere quali servizi abilitare a ogni avvio.
+
+**Windows** · [x64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x64.zip) · [ARM64 sperimentale](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-arm64.zip) · [x86](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x86.zip) · [SHA-256](https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6)
+
+> Beta senza firma Windows. Verifica gli hash e conserva i backup. Le modifiche possono interrompere la connessione.
+
+| Panoramica | Prima e dopo | Lab |
+| :---: | :---: | :---: |
+| [![Traffico](docs/overview.png)](docs/overview.png) | [![Velocità](docs/compare.png)](docs/compare.png) | [![Lab](docs/lab.png)](docs/lab.png) |
+
+*Dati dimostrativi. Seleziona una schermata per ingrandirla. I miglioramenti non sono garantiti.*
 
 ## Privacy nella Beta 6
 Ogni avvio è in modalità locale. In Profilo autorizza solo i servizi necessari per la sessione. Il monitoraggio TCP richiede un permesso separato. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
@@ -24,4 +43,8 @@ In Profilo puoi attivare il controllo GitHub quando abiliti Internet oppure effe
 
 Per compilare consulta [README](README.md). Licenza GPL-3.0-only, senza garanzia.
 
-[Privacy](PRIVACY.it.md) · [Regole di firma](CODE_SIGNING_POLICY.md) · [Rimozione](UNINSTALL.md) · [Anteprima](https://github.com/wikilasagna/FixLAN/blob/main/docs/overview.png)
+[Privacy](PRIVACY.it.md) · [Regole di firma](CODE_SIGNING_POLICY.md) · [Rimozione](UNINSTALL.md)
+
+## Feedback
+
+Segnala un problema indicando versione di Windows, architettura e passaggi per riprodurlo. Oscura IP, nomi delle reti e dati personali. [GitHub Issues](https://github.com/wikilasagna/FixLAN/issues) · [GPL-3.0](LICENSE)

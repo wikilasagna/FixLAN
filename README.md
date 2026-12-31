@@ -1,8 +1,25 @@
-# FixLAN 2.0 · Beta 6
+<p align="center"><img src="docs/logo.svg" width="72" alt=""></p>
+<h1 align="center">FixLAN 2.0 · Beta 6</h1>
+<p align="center"><strong>Network diagnostics and guided adapter tuning for Windows</strong></p>
+<p align="center">
+  <a href="https://wikilasagna.github.io/FixLAN/">Website</a> ·
+  <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6">Download</a> ·
+  <a href="README.it.md">Italiano</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-[Italiano](README.it.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
+Measure your connection before and after each change. Pick adapter settings yourself or review automatic suggestions. FixLAN starts offline and lets you choose which services to enable each session.
 
-Inspect your Windows network adapter, compare speed tests before and after a change, and explore latency in Lab. Country and language are independent. Measurements can fluctuate and gains are never guaranteed.
+**Windows** · [x64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x64.zip) · [Experimental ARM64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-arm64.zip) · [x86](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.6/FixLAN-2.0.0-beta.6-win-x86.zip) · [SHA-256](https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.6)
+
+> Unsigned Windows beta. Verify checksums and keep backups. Adapter changes can disconnect you.
+
+| Overview | Before and after | Lab |
+| :---: | :---: | :---: |
+| [![Traffic](docs/overview.png)](docs/overview.png) | [![Speed](docs/compare.png)](docs/compare.png) | [![Lab](docs/lab.png)](docs/lab.png) |
+
+*Demo data shown in Italian. Select a screenshot to enlarge it. Performance gains are not guaranteed.*
 
 ## Reading a result
 
@@ -40,6 +57,10 @@ See docs/TESTS.md in the repository for coverage. FixLAN is distributed under GP
 
 ## Code signing policy
 
-[Roles and signing rules](CODE_SIGNING_POLICY.md) · [Uninstall](UNINSTALL.md) · [Demo screenshot](https://github.com/wikilasagna/FixLAN/blob/main/docs/overview.png)
+[Roles and signing rules](CODE_SIGNING_POLICY.md) · [Uninstall](UNINSTALL.md)
 
 Beta 6 includes an inventory in CycloneDX format. Windows executables remain unsigned.
+
+## Feedback
+
+Report issues with your Windows version, architecture and steps to reproduce. Redact IP addresses, network names and personal details. [GitHub Issues](https://github.com/wikilasagna/FixLAN/issues) · [GPL-3.0](LICENSE)
