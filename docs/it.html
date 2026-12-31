@@ -45,7 +45,11 @@
 <script>
 const titles=["Segui il traffico in tempo reale","Cosa cambia dopo un intervento?","Indaga i cali di qualità"], descriptions=["Seleziona la scheda Ethernet o Wi-Fi e controlla i dati in ingresso e in uscita. La velocità del collegamento locale indica quanto comunica velocemente il PC con il router.","Scegli i parametri della scheda o segui i suggerimenti automatici. Confronta i test prima e dopo e verifica se download, upload e latenza sono migliorati o peggiorati.","Esamina la stabilità, confronta le reti e consulta lo storico. FixLAN parte offline. Per ogni sessione scegli quali servizi online autorizzare."]
 const buttons=document.querySelectorAll('button'), preview=document.querySelector('.preview')
+const langLink=document.querySelector('.lang')
+const target=langLink.getAttribute('href')
+const slides=['overview','compare','lab']
 buttons.forEach((b,i)=>b.onclick=()=>{
+ langLink.href=target+'?slide='+slides[i]+'#tour'
  buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
  const file=['overview','compare','lab'][i]+'.png'
  const img=preview.querySelector('img')
@@ -58,4 +62,6 @@ buttons.forEach((b,i)=>b.onclick=()=>{
  void preview.offsetWidth
  preview.classList.add('enter')
 })
+const selected=slides.indexOf(new URLSearchParams(location.search).get('slide'))
+if(selected>=0) buttons[selected].click()
 </script></body></html>

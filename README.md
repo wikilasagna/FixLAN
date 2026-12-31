@@ -17,9 +17,9 @@ Measure your connection before and after each change. Pick adapter settings your
 
 | Overview | Before and after | Lab |
 | :---: | :---: | :---: |
-| [![Traffic](docs/overview.png)](docs/overview.png) | [![Speed](docs/compare.png)](docs/compare.png) | [![Lab](docs/lab.png)](docs/lab.png) |
+| [![Traffic](docs/overview-en.png)](docs/overview-en.png) | [![Speed](docs/compare-en.png)](docs/compare-en.png) | [![Lab](docs/lab-en.png)](docs/lab-en.png) |
 
-*Demo data shown in Italian. Select a screenshot to enlarge it. Performance gains are not guaranteed.*
+*Demo data. Select a screenshot to enlarge it. Performance gains are not guaranteed.*
 
 ## Reading a result
 
