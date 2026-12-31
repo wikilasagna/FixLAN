@@ -9,7 +9,7 @@ try{
  $reader.BaseStream.Position=$reader.ReadUInt32()+4
  if($reader.ReadUInt16() -ne @{x64=0x8664;x86=0x14c;arm64=0xaa64}[$Arch]){throw 'Wrong PE architecture'}
 }finally{$reader.Dispose()}
-$dir="artifacts/stage-$Arch"
+$dir="artifacts/beta4-$Arch"
 New-Item $dir,dist -ItemType Directory -Force|Out-Null
 Copy-Item $Binary "$dir/FixLAN.exe"
 Copy-Item LICENSE,README.md,README.it.md,PRIVACY.md,SECURITY.md,THIRD-PARTY.md,CHANGELOG.md $dir
@@ -20,6 +20,6 @@ $runtime=Join-Path $Cache "microsoft.netcore.app.runtime.win-$Arch/$version"
 Copy-Item "$runtime/LICENSE.TXT" "$dir/DOTNET-LICENSE.txt"
 Copy-Item "$runtime/THIRD-PARTY-NOTICES.TXT" "$dir/DOTNET-NOTICES.txt"
 Copy-Item "$Cache/microsoft.windowsdesktop.app.runtime.win-$Arch/$version/LICENSE" "$dir/DESKTOP-LICENSE.txt"
-Compress-Archive -Path "$dir/*" -DestinationPath "dist/FixLAN-2.0.0-beta.3-win-$Arch.zip" -Force
+Compress-Archive -Path "$dir/*" -DestinationPath "dist/FixLAN-2.0.0-beta.4-win-$Arch.zip" -Force
 
 

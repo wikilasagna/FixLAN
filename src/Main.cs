@@ -6,7 +6,7 @@ using System.Windows.Threading;
 using static Strings;
 record Pref {
  public int Use{get;set;}
- public bool LocalOnly{get;set;}
+ [System.Text.Json.Serialization.JsonIgnore] public bool LocalOnly{get;set;}=true;
  public int Lang{get;set;}=Array.IndexOf(Codes,CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is int i && i>=0?i:1;
  public string Country{get;set;}=RegionInfo.CurrentRegion.TwoLetterISORegionName;
  public string Provider{get;set;}="";
@@ -18,7 +18,7 @@ record Pref {
  public string Custom{get;set;}="";
 }
 partial class MainWindow:Window{
- static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FixLAN","2.0-beta");
+ static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FixLAN","2.0-beta");
  static string Profile=>Path.Combine(Folder,"profile.json");
  bool resumed;
  Pref p=new();
@@ -44,7 +44,10 @@ partial class MainWindow:Window{
   try{
    if(args.Length==2&&args[0]=="--tune")return Tuner.Worker(args);
    if(args.Length>0&&args[0]=="--dns")return SettingsApi.Change(args);
-   using var instance=new Mutex(false,@"Local\FixLAN.Beta.Gui",out var first); if(!first&&!args.Any())return 2; var app=new Application();
+   using var instance=new Mutex(false,@"Local\FixLAN.Beta.Gui",out var first); bool test=args.Contains("--check")||args.Contains("--preview-motion")||args.Contains("--animation-test");
+   if(!first&&!test)return 2;
+   if(test)Folder=Path.Combine(Path.GetTempPath(),"FixLAN-"+Guid.NewGuid().ToString("N"));
+   else Vault.Migrate(Folder); var app=new Application();
    app.DispatcherUnhandledException+=(_,eventArgs)=>{MessageBox.Show(eventArgs.Exception.Message,"FixLAN");eventArgs.Handled=true;app.Shutdown(1);};
    var w=new MainWindow();
    if(args.Contains("--preview-motion"))return w.Preview(app); if(args.Contains("--animation-test")){
@@ -55,7 +58,7 @@ partial class MainWindow:Window{
      timer.Tick+=(_,_)=>{timer.Stop();app.Shutdown(0);};timer.Start();return app.Run();
    }
    if(args.Contains("--check")){
-    if(!Guard.Tests()||!SelfTest()||!CheckTrial()||!CheckDelta()||!Tuner.Tests()||!CheckBackup())return 5;
+    if(!Guard.Tests()||!SelfTest()||!CheckTrial()||!CheckDelta()||!Tuner.Tests()||!CheckBackup()||!Vault.Tests()||!Online.Tests())return 5;
     if(args.Contains("--inspect")&&w.link!=null){
       var list=Tuner.Inspect(new(Guid.Parse(w.link.Id),[]),CancellationToken.None).GetAwaiter().GetResult();
       File.WriteAllText("inspection.txt",list.Length+" / "+Tuner.Auto(list).Length);
@@ -65,6 +68,10 @@ partial class MainWindow:Window{
      w.demo=true;
      w.p=new Pref{Lang=0,Light=!args.Contains("--dark"),Provider="Fibra Demo",Tech="FTTH",Down=1000,Up=300};
      w.link=new Link(Guid.Empty.ToString("B"),1,"Ethernet","Ethernet",IPAddress.Parse("192.0.2.18"),"192.0.2.1","1.1.1.1, 1.0.0.1",1000000000,1500);
+     if(!w.p.LocalOnly)return 9;
+     try{using var client=w.link.Client();return 10;}catch(InvalidOperationException){}
+     try{using var sock=w.link.Open();return 11;}catch(InvalidOperationException){}
+     try{w.DnsTime(w.link,"192.0.2.1",CancellationToken.None).GetAwaiter().GetResult();return 12;}catch(InvalidOperationException){}
      w.links=[w.link];w.SetDemo(w.link);w.page=args.Contains("--lab")?4:args.Contains("--atlas")?1:args.Contains("--tuning")?2:args.Contains("--compare")?1:args.Contains("--profile")?3:0;
      if(w.page==2){
       w.mode=1;w.scanned=Guid.Empty;
@@ -99,15 +106,15 @@ partial class MainWindow:Window{
   }catch(Exception e){if(!args.Any())MessageBox.Show(e.Message,"FixLAN");else if(args[0]=="--check"){try{File.WriteAllText("check.log",e.GetType().Name+" "+e.Message);}catch{}}return 1;}
  }
  MainWindow(){
-  Title="FixLAN  2.0 Beta";Width=1060;Height=830;MinWidth=930;MinHeight=590;
+  Title="FixLAN  2.0 Beta 4";Width=1060;Height=830;MinWidth=930;MinHeight=590;
   MaxHeight=SystemParameters.WorkArea.Height;WindowStartupLocation=WindowStartupLocation.CenterScreen;FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  try{p=JsonSerializer.Deserialize<Pref>(File.ReadAllText(Profile))??new();p=Guard.Clean(p);}catch{p=new Pref{LocalOnly=true};}
+  try{p=JsonSerializer.Deserialize<Pref>(Vault.Read(Profile))??new();p=Guard.Clean(p);}catch{p=new Pref{LocalOnly=true};}
   Closing+=(_,e)=>{if(op!=null){e.Cancel=true;op.Cancel();}};
   LoadLog();watch.Tick+=(_,_)=>Track();Closed+=(_,_)=>Halt();Scan();Render();
  }
  void Scan(){links=Link.Read();link=links.Find(x=>x.Id==p.Adapter)??links.FirstOrDefault();if(link?.Id!=p.Adapter)p.Adapter="";}
  void Save(){
-   Directory.CreateDirectory(Folder);File.WriteAllText(Profile+".tmp",JsonSerializer.Serialize(p));File.Move(Profile+".tmp",Profile,true);
+   Directory.CreateDirectory(Folder);Vault.Write(Profile,JsonSerializer.Serialize(p));
  }
  TextBlock Txt(Panel a,string s,double size=14,Brush? color=null,bool bold=false){
   var t=new TextBlock{Text=s,FontSize=size,Foreground=color??ink,TextWrapping=TextWrapping.Wrap,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,3,0,6)};
@@ -231,6 +238,11 @@ partial class MainWindow:Window{
   Txt(left,T("theme"));var theme=Combo(left,new[]{T("dark"),T("light")},p.Light?1:0);
   Txt(left,T("motion"));var movement=Combo(left,new[]{T("enabled"),"Windows",T("disabled")},p.MotionMode); Txt(left,T("country"));var country=Combo(left,countries.Select(x=>x.DisplayName+"   ·   "+x.TwoLetterISORegionName).ToList(),countries.FindIndex(x=>x.TwoLetterISORegionName==p.Country));
   var privacy=new CheckBox{Content=T("offline"),Foreground=ink,IsChecked=p.LocalOnly,Margin=new Thickness(0,8,0,6)};left.Children.Add(privacy);
+  privacy.Checked+=(_,_)=>{
+    p.LocalOnly=true;Online.Allow(false);Halt();
+    servers.Clear();origin=null;geoId="";routeId="";target=null;
+    Info(T("offline"));
+  };
   Txt(right,T("isp"));var isp=Combo(right,Providers(p.Country),-1,true);isp.Text=p.Provider;
   country.SelectionChanged+=(_,_)=>{if(country.SelectedIndex>=0){isp.ItemsSource=Providers(countries[country.SelectedIndex].TwoLetterISORegionName);isp.Text="";}};
   if(link is Link n)Btn(right,T("detect"),()=>{
@@ -243,9 +255,24 @@ partial class MainWindow:Window{
   Txt(right,T("contract"));var row=Row(right);Txt(row,"↓   ");var down=Box(row,p.Down==0?"":p.Down.ToString(),120);Txt(row," ↑   ");var up=Box(row,p.Up==0?"":p.Up.ToString(),120);
   Btn(s,T("save"),()=>{
     if(!int.TryParse("0"+down.Text.Trim(),out int d)||!int.TryParse("0"+up.Text.Trim(),out int u)||country.SelectedIndex<0){Info(T("invalid"));return;}
-    p.LocalOnly=privacy.IsChecked==true;if(p.LocalOnly){Halt();origin=null;geoId="";routeId="";target=null;}if(p.Country!=countries[country.SelectedIndex].TwoLetterISORegionName){target=null;routeId="";}p.Country=countries[country.SelectedIndex].TwoLetterISORegionName;p.Provider=isp.Text.Trim();p.Tech=tech.Text;p.Down=d;p.Up=u;
-    p.MotionMode=movement.SelectedIndex;p.Light=theme.SelectedIndex==1;p.Lang=lang.SelectedIndex;Save();note=T("saved");Render();
+    var local=privacy.IsChecked!=false;
+    if(!local&&p.LocalOnly&&MessageBox.Show(this,T("consent")+"\n\nLibreSpeed · IPinfo · Cloudflare · Google · Quad9 · "+T("custom"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes){privacy.IsChecked=true;return;}
+    bool starting=p.LocalOnly&&!local;
+    p.LocalOnly=local;Online.Allow(!local);
+    if(p.LocalOnly){Halt();servers.Clear();origin=null;geoId="";routeId="";target=null;}if(p.Country!=countries[country.SelectedIndex].TwoLetterISORegionName){target=null;routeId="";}p.Country=countries[country.SelectedIndex].TwoLetterISORegionName;p.Provider=isp.Text.Trim();p.Tech=tech.Text;p.Down=d;p.Up=u;
+    p.MotionMode=movement.SelectedIndex;p.Light=theme.SelectedIndex==1;p.Lang=lang.SelectedIndex;Save();note=T("saved");Render();if(starting)Resume();
   },true);
+  var data=Card(body);
+  Txt(data,T("dataPrivacy"),17,ink,true);
+  Txt(data,T("protectedData"),14,muted);
+  Btn(data,T("erase"),()=>{
+    if(op!=null||demo)return;
+    if(MessageBox.Show(this,T("eraseWarning"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+    Online.Allow(false);p.LocalOnly=true;Halt();
+    try{Vault.Clear(Folder);}
+    catch(Exception){MessageBox.Show(this,T("eraseFailed"),"FixLAN");}
+    Application.Current.Shutdown();
+  });
  }
  void Dns(Link n){
   var s=Card(body);Txt(s,T("parameter"));var param=Combo(s,new[]{"DNS IPv4","MTU",T("local")});
@@ -262,14 +289,14 @@ partial class MainWindow:Window{
    string backup=Path.Combine(Folder,"dns-"+n.Id+".json");
    void Apply(bool restore){
     var current=n.StaticDns();if(current=="")current="auto";
-    var desired=restore?JsonSerializer.Deserialize<string>(File.ReadAllText(backup))??"":choice.SelectedIndex==4?custom.Text.Replace(" ",""):values[choice.SelectedIndex];
+    var desired=restore?JsonSerializer.Deserialize<string>(Vault.Read(backup))??"":choice.SelectedIndex==4?custom.Text.Replace(" ",""):values[choice.SelectedIndex];
     if(!restore)EnsureOnline();if(!SettingsApi.Valid(desired)||!SettingsApi.Valid(current)){Info(T("invalid"));return;}
     if(current==desired){Info(T("okplan"));return;}
     if(MessageBox.Show(n.Name+"\n"+current+" → "+desired+"\n\n"+T("confirm")+Consent(n,restore),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
     Run(async ct=>{
      Directory.CreateDirectory(Folder);
      var trial=restore?null:await Baseline(n,false,ct);
-     if(!restore){if(!File.Exists(backup))File.WriteAllText(backup,JsonSerializer.Serialize(current));else if(!SettingsApi.Valid(JsonSerializer.Deserialize<string>(File.ReadAllText(backup))??""))throw new InvalidDataException(T("restorefail"));}
+     if(!restore){if(!File.Exists(backup))Vault.Write(backup,JsonSerializer.Serialize(current));else if(!SettingsApi.Valid(JsonSerializer.Deserialize<string>(Vault.Read(backup))??""))throw new InvalidDataException(T("restorefail"));}
      var start=new ProcessStartInfo(Environment.ProcessPath!){UseShellExecute=true,Verb="runas"};
      foreach(var v in new[]{"--dns",n.Id,desired})start.ArgumentList.Add(v);
      using var process=Process.Start(start)!;await process.WaitForExitAsync();

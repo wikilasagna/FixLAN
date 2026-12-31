@@ -6,11 +6,11 @@ partial class MainWindow{
  static DateTimeOffset BootTime=>DateTimeOffset.UtcNow-TimeSpan.FromMilliseconds(Environment.TickCount64);
  static string TrialFile(string id)=>Path.Combine(Folder,"comparison-"+Guid.Parse(id)+".json");
  static Trial? LoadTrial(string id){
-  try{var t=JsonSerializer.Deserialize<Trial>(File.ReadAllText(TrialFile(id)));return t?.Id==id&&t.Host!=null&&Guard.Endpoint(t.Host.server)&&t.First!=null&&(t.Exp==null||(t.Exp.Start is {Length:3}&&t.Exp.Start.All(x=>x!=null)&&Guard.Valid(new Plan(Guid.Parse(id),[t.Exp.Change]))))?t:null;}catch{return null;}
+  try{var t=JsonSerializer.Deserialize<Trial>(Vault.Read(TrialFile(id)));return t?.Id==id&&t.Host!=null&&Guard.Endpoint(t.Host.server)&&t.First!=null&&(t.Exp==null||(t.Exp.Start is {Length:3}&&t.Exp.Start.All(x=>x!=null)&&Guard.Valid(new Plan(Guid.Parse(id),[t.Exp.Change]))))?t:null;}catch{return null;}
  }
  static void StoreTrial(Trial t){
   Directory.CreateDirectory(Folder);var f=TrialFile(t.Id);
-  File.WriteAllText(f+".tmp",JsonSerializer.Serialize(t));File.Move(f+".tmp",f,true);
+  Vault.Write(f,JsonSerializer.Serialize(t));
  }
  Trial? demoTrial;
  static bool Waiting(Trial t)=>t.Reboot&&BootTime<t.Start;

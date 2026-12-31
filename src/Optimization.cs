@@ -9,15 +9,13 @@ partial class MainWindow{
  bool demo,verified;
  static string Backup(Guid id)=>Path.Combine(Folder,"tune-"+id+".json");
  static async Task<bool> WithBackup(string file,Plan plan,Func<Plan,Task<bool>> send){
-  string? old=File.Exists(file)?File.ReadAllText(file):null;
-  var tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
-  File.WriteAllText(tmp,JsonSerializer.Serialize(plan));
+  string? old=File.Exists(file)?Vault.Read(file):null;
   if(old!=null)File.Copy(file,file+"."+DateTime.UtcNow.Ticks);
-  File.Move(tmp,file,true);
+  Vault.Write(file,JsonSerializer.Serialize(plan));
   try{return await send(plan);}
   catch(System.ComponentModel.Win32Exception){
    if(old==null)File.Delete(file);
-   else{File.WriteAllText(tmp,old);File.Move(tmp,file,true);}
+   else{Vault.Write(file,old);}
    throw;
   }
  }
@@ -26,9 +24,9 @@ partial class MainWindow{
   Directory.CreateDirectory(path);
   try{
    var file=Path.Combine(path,"test.json");
-   File.WriteAllText(file,"original");
+   Vault.Write(file,"original");
    try{WithBackup(file,new Plan(Guid.Empty,[]),_=>throw new System.ComponentModel.Win32Exception(1223)).GetAwaiter().GetResult();}
-   catch(System.ComponentModel.Win32Exception){return File.ReadAllText(file)=="original";}
+   catch(System.ComponentModel.Win32Exception){return Vault.Read(file)=="original";}
    return false;
   }finally{foreach(var f in Directory.GetFiles(path,"test.json*"))File.Delete(f);Directory.Delete(path);}
  }
@@ -38,7 +36,7 @@ partial class MainWindow{
    if(!Guid.TryParse(nic.Id,out var id)||links.Any(x=>Guid.Parse(x.Id)==id)||!File.Exists(Backup(id)))continue;
    var box=Card(body);Txt(box,nic.Name+"    ·    "+T("none"),14,ink,true);
    Btn(box,T("undo"),()=>Run(async ct=>{
-    var saved=JsonSerializer.Deserialize<Plan>(File.ReadAllText(Backup(id)))!;
+    var saved=JsonSerializer.Deserialize<Plan>(Vault.Read(Backup(id)))!;
     if(saved.Adapter!=id)return T("restorefail");
     var undo=Tuner.Reverse(await Tuner.Inspect(new(id,[]),ct),saved.Apply);
     if(undo.Length==0)return T("restorefail");
@@ -100,7 +98,7 @@ partial class MainWindow{
      settings=now;
      verified=ok&&changes.All(x=>now.Any(y=>y.Key==x.Key&&y.Current==x.Value));
      if(restore&&verified){
-      var old=JsonSerializer.Deserialize<Plan>(File.ReadAllText(file))!;
+      var old=JsonSerializer.Deserialize<Plan>(Vault.Read(file))!;
       if(old.Apply.All(x=>now.Any(y=>y.Key==x.Key&&y.Current==x.Was)))File.Delete(file);
      }
      if(verified&&trial!=null)StoreTrial(trial);
@@ -117,7 +115,7 @@ partial class MainWindow{
   var apply=Btn(controls,mode==0?T("runauto"):T("apply"),()=>Execute(mode==0?auto:Manual(),false),true);
   apply.IsEnabled=mode==0&&auto.Length>0;
   Btn(controls,T("undo"),()=>{
-    var old=JsonSerializer.Deserialize<Plan>(File.ReadAllText(Backup(id)))!;
+    var old=JsonSerializer.Deserialize<Plan>(Vault.Read(Backup(id)))!;
     if(old.Adapter!=id)throw new InvalidDataException();
     Execute(Tuner.Reverse(all,old.Apply),true);
   }).IsEnabled=File.Exists(Backup(id));

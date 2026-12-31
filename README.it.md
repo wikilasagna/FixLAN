@@ -1,6 +1,9 @@
-# FixLAN 2.0 · Beta 3
+# FixLAN 2.0 · Beta 4
 
 Analizza la scheda di rete, scegli i parametri manualmente o valuta i suggerimenti automatici. Confronta le misure prima e dopo e consulta Lab. Paese e lingua si impostano separatamente. La velocità può oscillare anche senza modifiche.
+
+## Privacy nella Beta 4
+Ogni avvio è in modalità locale. Per i test online vai in Profilo, togli la spunta a Solo locale, salva e conferma per la sessione. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
 
 ## Primo avvio
 1. In Impostazioni → Sistema → Informazioni controlla il tipo di sistema. Scegli x64 per la maggior parte dei PC Intel e AMD, arm64 per Windows su ARM (sperimentale) oppure x86 per Windows a 32 bit.

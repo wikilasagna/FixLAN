@@ -1,4 +1,10 @@
-# Beta 3 validation
+# Beta 4 validation
+
+Two local passes ran on a single Windows host. The second used extracted release archives. Both x64 and x86 passed synthetic DPAPI migration and round-trip tests, session default checks, rejection of corrupt data, interrupted write recovery, selective deletion with an unrelated file preserved, checks of HTTP, TCP and UDP entry points while offline, animation checks and read-only inspection. The adapter script passed mocked apply, stale-state and restore scenarios. The demo renders five pages and Lab in six languages. Test data lives in temporary directories.
+
+Release builds for x64, x86 and ARM64 used .NET 10 with warnings treated as errors and NuGet audit enabled. ARM64 execution, packet capture, real administrator changes, interactive prompt handling and live speed comparisons remain untested. The historical notes below refer only to Beta 3.
+
+## Beta 3 validation
 
 Two local passes on one Windows host covered x64 and x86 demo startup, read-only adapter inspection and mocked PowerShell apply, stale-state rejection and restore. Inspection returned nine parameters and zero suggestions on this host. Additional x64 demo checks covered Lab, atlas, tuning, dark mode and six languages. Animation checks exited successfully on x86 and x64. Invalid tuning and DNS commands returned failure. The .NET 10.0.405 SDK produced all three builds with warnings treated as errors and runtime 10.0.16. NuGet audit reported no findings.
 

@@ -12,7 +12,8 @@ partial class MainWindow{
  Window? widget;
  bool checking;
  int missed,lag,total;
- void Halt(){watch.Stop();watched=null;widget?.Close();}
+ CancellationTokenSource? monitoring;
+ void Halt(){monitoring?.Cancel();monitoring?.Dispose();monitoring=null;watch.Stop();watched=null;widget?.Close();}
  void Track(){
   if(watched==null||checking||p.LocalOnly)return;
   Observe(watched);
@@ -21,7 +22,7 @@ partial class MainWindow{
   checking=true;
   try{
    double value;
-   try{value=await Tick(n,CancellationToken.None);}catch{value=-1;}
+   try{value=await Tick(n,(monitoring??=new()).Token);}catch{value=-1;}
    if(watched!=n)return;
    total++;if(value<0)missed++;else if(value>Math.Max(100,Median(samplesMs.Where(x=>x>=0))*3))lag++;
    samplesMs.Add(value);if(samplesMs.Count>90)samplesMs.RemoveAt(0);PaintPulse();
@@ -61,7 +62,7 @@ partial class MainWindow{
  }
  async Task<double> DnsTime(Link n,string ip,CancellationToken ct){
   using var local=CancellationTokenSource.CreateLinkedTokenSource(ct);local.CancelAfter(1700);
-  using var udp=new UdpClient(new IPEndPoint(n.IP,0));
+  Online.Require();using var udp=new UdpClient(new IPEndPoint(n.IP,0));
   udp.Client.SetSocketOption(SocketOptionLevel.IP,(SocketOptionName)31,IPAddress.HostToNetworkOrder(n.Index));
   udp.Connect(IPAddress.Parse(ip),53);
   var query=Convert.FromHexString("000001000001000000000000076578616D706C6503636F6D0000010001");
@@ -128,7 +129,7 @@ partial class MainWindow{
   if(demo||!Directory.Exists(Folder))return;
   var files=Directory.GetFiles(Folder,Path.GetFileName(Backup(Guid.Parse(n.Id)))+"*").Where(x=>!x.EndsWith(".tmp")).OrderByDescending(File.GetLastWriteTimeUtc).Take(20);
   foreach(var file in files){
-   Plan? saved;try{saved=JsonSerializer.Deserialize<Plan>(File.ReadAllText(file));}catch(Exception e)when(e is JsonException or IOException or UnauthorizedAccessException){continue;}
+   Plan? saved;try{saved=JsonSerializer.Deserialize<Plan>(Vault.Read(file));}catch(Exception e)when(e is JsonException or IOException or UnauthorizedAccessException){continue;}
    if(saved==null||!Guard.Valid(saved)||saved.Adapter!=Guid.Parse(n.Id))continue;
    Txt(s,File.GetLastWriteTime(file).ToString("g")+"     "+string.Join("  ·  ",saved.Apply.Select(x=>x.Key+" "+x.Was+" → "+x.Value)));
    Btn(s,T("undo"),()=>Run(async ct=>{

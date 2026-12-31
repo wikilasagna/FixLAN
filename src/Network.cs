@@ -37,11 +37,13 @@ record Link(string Id,int Index,string Name,string Type,IPAddress IP,string Gate
    return list.OrderByDescending(x=>x.Index==best).ThenByDescending(x=>x.Gateway!="—").ToList();
  }
  public Socket Open(){
+   Online.Require();
    var s=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);
    try{s.SetSocketOption(SocketOptionLevel.IP,(SocketOptionName)31,IPAddress.HostToNetworkOrder(Index));
    s.Bind(new IPEndPoint(IP,0));return s;}catch{s.Dispose();throw;}
  }
  public HttpClient Client(){
+   Online.Require();
    var handler=new SocketsHttpHandler{UseProxy=false,AllowAutoRedirect=false,ConnectCallback=async(ctx,ct)=>{
      var s=Open();try{await s.ConnectAsync(ctx.DnsEndPoint.Host,ctx.DnsEndPoint.Port,ct);return new NetworkStream(s,true);}catch{s.Dispose();throw;}
    }};

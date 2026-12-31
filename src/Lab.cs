@@ -15,7 +15,7 @@ partial class MainWindow{
   var a=numbers.Order().ToArray();return a.Length==0?0:(a[(a.Length-1)/2]+a[a.Length/2])/2;
  }
  void LoadLog(){
-  if(File.Exists(HistoryFile))try{log=JsonSerializer.Deserialize<List<Sample>>(File.ReadAllText(HistoryFile))?.Where(s=>s!=null&&s.Down>=0&&s.Up>=0).TakeLast(500).ToList()??[];}catch{}
+  if(File.Exists(HistoryFile))try{log=JsonSerializer.Deserialize<List<Sample>>(Vault.Read(HistoryFile))?.Where(s=>s!=null&&s.Down>=0&&s.Up>=0).TakeLast(500).ToList()??[];}catch{}
  }
  async Task<double> Tick(Link n,CancellationToken ct){
   using var ttl=CancellationTokenSource.CreateLinkedTokenSource(ct);ttl.CancelAfter(1700);
@@ -34,7 +34,7 @@ partial class MainWindow{
   }
   var a=await task;if(idle>0&&loaded.Count>0)extra=Median(loaded)-idle;
   log.Add(new(DateTimeOffset.Now,n.Id,p.Provider,host.name,a.down,a.up,a.ms,extra,p.Down));
-  log=log.TakeLast(500).ToList();Directory.CreateDirectory(Folder);File.WriteAllText(HistoryFile+".tmp",JsonSerializer.Serialize(log));File.Move(HistoryFile+".tmp",HistoryFile,true);
+  log=log.TakeLast(500).ToList();Directory.CreateDirectory(Folder);Vault.Write(HistoryFile,JsonSerializer.Serialize(log));
   return new(a.down,a.up,a.ms);
  }
  static double[] Metrics(List<double> a,Sample? s){
