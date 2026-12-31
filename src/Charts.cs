@@ -24,7 +24,7 @@ partial class MainWindow{
     double phase=(double)GetValue(PhaseProperty);
     old=goal.Length==next.Length?goal.Select((v,i)=>old[i]+(v-old[i])*phase).ToArray():new double[next.Length];
     goal=next;InvalidateVisual();
-    if(animate)BeginAnimation(PhaseProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(Paired?920:960)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut}});
+    if(animate)BeginAnimation(PhaseProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(Paired?720:780)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut}});
    }
    readonly Pen day=new Pen(B("E8E7F5"),1),night=new Pen(B("42416B"),1);
    readonly Brush glint=B("40FFFFFF");
@@ -43,6 +43,16 @@ partial class MainWindow{
      double r=Math.Min(Math.Min(width*.12,hh*.2),4),z=Math.Min(hh*.4,depth);
      dc.DrawRoundedRectangle(paints[side+2],null,new Rect(x+z*.65,y-z,width,hh+z*.65),r,r);
      dc.DrawRoundedRectangle(paints[side],null,new Rect(x,y,width,hh),r,r);
+     if(z>1){
+      var cap=new StreamGeometry();
+      using(var t=cap.Open()){
+       t.BeginFigure(new Point(x+r,y+.5),true,true);
+       t.LineTo(new Point(x+z*.65+r,y-z),true,false);
+       t.LineTo(new Point(x+width+z*.65-r,y-z),true,false);
+       t.LineTo(new Point(x+width-r,y+.5),true,false);
+      }
+      dc.DrawGeometry(paints[side+2],null,cap);
+     }
      if(hh>12)dc.DrawRoundedRectangle(glint,null,new Rect(x+width*.2,y+2,width*.6,Math.Min(1.6,hh*.035)),.7,.7);
     }
    }

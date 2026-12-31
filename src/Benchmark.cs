@@ -1,14 +1,24 @@
 using System.Windows;
 using System.Windows.Controls;
 record Reading(double Down,double Up,double Ms);
-record Trial(string Id,Server Host,Reading First,DateTimeOffset Start,bool Reboot,DateTimeOffset Boot,Reading? Last=null,DateTimeOffset? End=null,Experiment? Exp=null,string? Verdict=null);
+record Trial(string Id,Server Host,Reading First,DateTimeOffset Start,bool Reboot,DateTimeOffset Boot,Reading? Last=null,DateTimeOffset? End=null,Experiment? Exp=null,string? Verdict=null,Edit[]? Guarded=null);
 partial class MainWindow{
  static DateTimeOffset BootTime=>DateTimeOffset.UtcNow-TimeSpan.FromMilliseconds(Environment.TickCount64);
  static string TrialFile(string id)=>Path.Combine(Folder,"comparison-"+Guid.Parse(id)+".json");
- static Trial? LoadTrial(string id){
-  try{var t=JsonSerializer.Deserialize<Trial>(Vault.Read(TrialFile(id)));return t?.Id==id&&t.Host!=null&&Guard.Endpoint(t.Host.server)&&t.First!=null&&(t.Exp==null||(t.Exp.Start is {Length:3}&&t.Exp.Start.All(x=>x!=null)&&Guard.Valid(new Plan(Guid.Parse(id),[t.Exp.Change]))))?t:null;}catch{return null;}
+ readonly Dictionary<string,Trial> temporaryTrials=new();
+ Trial? LoadTrial(string id){
+  if(temporaryTrials.TryGetValue(id,out var pending))return pending;
+  if(p.NoHistory)return null;
+  return DiskTrial(id);
  }
- static void StoreTrial(Trial t){
+ static Trial? DiskTrial(string id){
+  try{var t=JsonSerializer.Deserialize<Trial>(Vault.Read(TrialFile(id)));return t?.Id==id&&t.Host!=null&&Guard.Endpoint(t.Host.server)&&t.First!=null&&(t.Guarded==null||Guard.Valid(new Plan(Guid.Parse(id),t.Guarded)))&&(t.Exp==null||(t.Exp.Start is {Length:3}&&t.Exp.Start.All(x=>x!=null)&&Guard.Valid(new Plan(Guid.Parse(id),[t.Exp.Change]))))?t:null;}catch{return null;}
+ }
+ void StoreTrial(Trial t){
+  if(p.NoHistory||temporaryTrials.TryGetValue(t.Id,out var prior)&&prior.Start==t.Start){
+   temporaryTrials[t.Id]=t;return;
+  }
+  temporaryTrials.Remove(t.Id);
   Directory.CreateDirectory(Folder);var f=TrialFile(t.Id);
   Vault.Write(f,JsonSerializer.Serialize(t));
  }
@@ -27,14 +37,15 @@ partial class MainWindow{
  string Consent(Link n,bool restore){
    if(restore)return "";
    string host=p.Custom!=""?p.Custom:target?.name??"LibreSpeed · "+T("auto");
-   return "\n\n"+T("pair")+"\n"+host;
+   return "\n\n"+T("pair")+"\n"+VisibleText(host);
  }
  async Task<Server> Pick(Link n,CancellationToken ct){
    if(!string.IsNullOrWhiteSpace(p.Custom))return new("Custom",p.Custom,"garbage.php","empty.php","empty.php");
    if(target!=null)return target;
    return (await Rank(n,ct)).FirstOrDefault()??throw new InvalidOperationException(T("choose"));
  }
- async Task<Trial> Baseline(Link n,bool reboot,CancellationToken ct,Edit? single=null){
+ async Task<Trial> Baseline(Link n,bool reboot,CancellationToken ct,Edit? single=null,Edit[]? guarded=null){
+   if(p.NoHistory&&(reboot||DiskTrial(n.Id) is {Last:null}))throw new InvalidOperationException(T("resumeHistory"));
    if(LoadTrial(n.Id) is {Last:null})throw new InvalidOperationException(T("finish"));
    Info(T("test")+"   1/2   ·   "+T("before")+" …");
    cancel.Visibility=Visibility.Visible;
@@ -42,7 +53,7 @@ partial class MainWindow{
    Experiment? exp=single==null?null:new Experiment(single,await Series(n,server,a,ct),ActualMode());
    cancel.Visibility=Visibility.Collapsed;
    Info(T("apply")+" …");
-   return new(n.Id,server,exp==null?a:Mid(exp.Start),DateTimeOffset.UtcNow,reboot,BootTime,Exp:exp);
+   return new(n.Id,server,exp==null?a:Mid(exp.Start),DateTimeOffset.UtcNow,reboot,BootTime,Exp:exp,Guarded:guarded);
  }
  async Task<string> Finish(Trial t,CancellationToken ct){
    EnsureOnline();if(Waiting(t))return T("reboot");
@@ -61,19 +72,24 @@ partial class MainWindow{
      cancel.Visibility=Visibility.Collapsed;
      verdict=Keep(t.Exp,after)?T("kept"):await UndoTrial(t);
     }
+    if(t.Exp==null&&t.Guarded is {Length:>0}&&Worse(t.First,b)){
+     var repeat=Mid(await Series(n,t.Host,b,ct));b=repeat;
+     if(Worse(t.First,b)){cancel.Visibility=Visibility.Collapsed;verdict=await RevertBatch(t);}
+    }
     var completed=t with{Last=b,End=DateTimeOffset.UtcNow,Verdict=verdict};
     StoreTrial(completed);
     link=n;page=1;Render();return T("report")+"   ·   "+t.Host.name;
    }catch{Render();throw;}
  }
  void Retire(Link n){
+   temporaryTrials.Remove(n.Id);
    var file=TrialFile(n.Id);if(File.Exists(file))File.Move(file,file+".archived",true);
  }
  void Resume(){
    if(link==null||p.LocalOnly)return;
    var t=LoadTrial(link.Id);
    if(t is not {Last:null}||Waiting(t)||op!=null)return;
-   page=1;Render();if(MessageBox.Show(t.Host.server+"\n"+T("pair"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)Run(ct=>Finish(t,ct));
+   page=1;Render();if(MessageBox.Show(VisibleText(t.Host.server)+"\n"+T("pair"),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)Run(ct=>Finish(t,ct));
  }
  void TrialPanel(Link n){
    var t=demo?demoTrial:LoadTrial(n.Id);
@@ -81,6 +97,7 @@ partial class MainWindow{
    var s=Card(body);
    Txt(s,T("report")+"   ·   "+t.Host.name+"   ·   "+t.Start.LocalDateTime.ToString("g"),15,ink,true);
    if(t.Exp!=null)Txt(s,t.Exp.Change.Key+"  ·  A/B  ·  "+(t.Verdict??T("finish")),14,accent,true);
+   if(t.Exp==null&&t.Verdict!=null)Txt(s,t.Verdict,15,accent,true);
    if(t.Last is Reading b){
     DisplayPair(s,(t.First.Down,t.First.Up),(b.Down,b.Up));
     Txt(s,$"HTTPS   {t.First.Ms:F0} → {b.Ms:F0} ms     ·     {t.End?.LocalDateTime:g}",13,muted);return;
@@ -91,7 +108,7 @@ partial class MainWindow{
    if(!Waiting(t))Btn(row,T("after")+"   →",()=>Run(ct=>Finish(t,ct)),true);
    Btn(row,T("stop"),()=>{
     if(MessageBox.Show(T("stop")+" · "+T("test")+" 2/2 ?","FixLAN",MessageBoxButton.YesNo)==MessageBoxResult.Yes){
-     File.Move(TrialFile(n.Id),TrialFile(n.Id)+".cancelled",true);Render();
+     if(!temporaryTrials.Remove(n.Id))File.Move(TrialFile(n.Id),TrialFile(n.Id)+".cancelled",true);Render();
     }
    });
  }

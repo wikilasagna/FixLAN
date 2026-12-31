@@ -15,7 +15,7 @@ partial class MainWindow{
   var a=numbers.Order().ToArray();return a.Length==0?0:(a[(a.Length-1)/2]+a[a.Length/2])/2;
  }
  void LoadLog(){
-  if(File.Exists(HistoryFile))try{log=JsonSerializer.Deserialize<List<Sample>>(Vault.Read(HistoryFile))?.Where(s=>s!=null&&s.Down>=0&&s.Up>=0).TakeLast(500).ToList()??[];}catch{}
+  if(!p.NoHistory&&File.Exists(HistoryFile))try{log=JsonSerializer.Deserialize<List<Sample>>(Vault.Read(HistoryFile))?.Where(s=>s!=null&&s.Down>=0&&s.Up>=0).TakeLast(500).ToList()??[];}catch{}
  }
  async Task<double> Tick(Link n,CancellationToken ct){
   using var ttl=CancellationTokenSource.CreateLinkedTokenSource(ct);ttl.CancelAfter(1700);
@@ -24,16 +24,22 @@ partial class MainWindow{
  }
  async Task<Reading> Recorded(Link n,Server host,CancellationToken ct){
   EnsureOnline();
-  double? extra=null;
-  var idle=await Tick(n,ct);var loaded=new List<double>();
-  var task=Task.Run(()=>n.Measure(host,ct),ct);
+  var idle=new List<double>();var loaded=new List<double>();
+  var draw=live;draw?.Invoke(0,0);
+  for(int i=0;i<5;i++){idle.Add(await Tick(n,ct));await Task.Delay(100,ct);}
+  var progress=new Progress<(double d,double u)>(x=>draw?.Invoke(x.d,x.u));
+  var task=Task.Run(()=>n.Measure(host,ct,progress),ct);
   while(!task.IsCompleted){
-    await Task.WhenAny(task,Task.Delay(330));
+    await Task.WhenAny(task,Task.Delay(120));
     if(task.IsCompleted)break;
-    var ms=await Tick(n,ct);if(ms>0)loaded.Add(ms);
+    var ms=await Tick(n,ct);if(!task.IsCompleted&&ms>0)loaded.Add(ms);
   }
-  var a=await task;if(idle>0&&loaded.Count>0)extra=Median(loaded)-idle;
-  log.Add(new(DateTimeOffset.Now,n.Id,p.Provider,host.name,a.down,a.up,a.ms,extra,p.Down));
+  var a=await task;var extra=Delay(idle,loaded);
+  timings=idle;diagnosed=n.Id;
+  var sample=new Sample(DateTimeOffset.UtcNow,n.Id,"",host.name,a.down,a.up,a.ms,extra,p.Down);
+  currentSamples[n.Id]=sample;
+  if(p.NoHistory)return new(a.down,a.up,a.ms);
+  log.Add(sample);
   log=log.TakeLast(500).ToList();Directory.CreateDirectory(Folder);Vault.Write(HistoryFile,JsonSerializer.Serialize(log));
   return new(a.down,a.up,a.ms);
  }
@@ -87,7 +93,7 @@ partial class MainWindow{
   if(labTab==6){Archives(n);return;}
   var s=Card(body);
   var measurements=diagnosed==n.Id?timings:new List<double>();
-  var lastSample=log.LastOrDefault(x=>x.Link==n.Id);
+  var lastSample=Latest(n);
   var values=Metrics(measurements,lastSample);
   int score=Score(values,ActualMode());
   var header=new DockPanel();s.Children.Add(header);
@@ -111,22 +117,24 @@ partial class MainWindow{
   else Txt(d,n.Name+"    ·    "+n.Speed/1e6+" Mbps     ·     MTU "+n.Mtu);
   if(measurements.Any(x=>x<0))Txt(d,T("lost"));
   if(lastSample?.Load is double extra)Txt(d,T("loadDelta")+"   "+extra.ToString("+0.0;-0.0;0.0")+" ms",14,accent);
+  Txt(d,T(Constraint(lastSample,n.Speed,p.Down,values)),14,accent);
   Txt(d,T("usage"),13,muted);
   var modes=Combo(d,Modes,p.Use);
   modes.SelectionChanged+=(_,_)=>{if(modes.SelectedIndex>=0){p.Use=modes.SelectedIndex;Save();Render();}};
  }
  void History(Link n){
+  if(p.NoHistory){Txt(Card(body),T("privateSession"));return;}
   var s=Card(body);var data=log.Where(x=>x.Link==n.Id).ToArray();Txt(s,T("history")+"    ·    "+data.Length+"    ·    ≈ "+data.Length*20+" MiB",19,ink,true);
   if(data.Length==0){Txt(s,T("go"));return;}
   var graph=new Bars{Height=100,Light=p.Light,Paired=true};s.Children.Add(graph);graph.Draw(data.TakeLast(20).Select(x=>(x.Down,x.Up)).ToArray(),motion);
   Txt(s,"↓ Download   /   ↑ Upload    ·    Mbps    ·   "+data[0].Date.ToString("d")+" → "+data[^1].Date.ToString("d"),13,muted);
-  var rows=data.GroupBy(x=>x.Date.Hour/6).OrderBy(g=>g.Key).Select(g=>$"{g.Key*6:00}–{g.Key*6+5:00} h     ↓ {g.Average(x=>x.Down):F1}     ↑ {g.Average(x=>x.Up):F1}    Mbps     ·    n = {g.Count()}").ToList();
+  var rows=data.GroupBy(x=>x.Date.LocalDateTime.Hour/6).OrderBy(g=>g.Key).Select(g=>$"{g.Key*6:00}–{g.Key*6+5:00} h     ↓ {g.Average(x=>x.Down):F1}     ↑ {g.Average(x=>x.Up):F1}    Mbps     ·    n = {g.Count()}").ToList();
   foreach(var r in rows)Txt(s,r);
-  var lines=data.Reverse().Select(x=>$"{x.Date:g}    ↓ {x.Down:F1}    ↑ {x.Up:F1}    {x.Ms:F0} ms    ·    {x.Provider}    {x.Server}    ·    "+(x.Contract>0?$"{x.Down*100/x.Contract:F0}%":"—")).ToArray();
+  var lines=data.Reverse().Select(x=>$"{x.Date.LocalDateTime:g}    ↓ {x.Down:F1}    ↑ {x.Up:F1}    {x.Ms:F0} ms    ·    {x.Provider}    {x.Server}    ·    "+(x.Contract>0?$"{x.Down*100/x.Contract:F0}%":"—")).ToArray();
   Btn(s,T("print"),()=>{
     var pd=new PrintDialog();if(pd.ShowDialog()!=true)return;
     var doc=new FlowDocument{FontFamily=FontFamily,FontSize=12,PageWidth=pd.PrintableAreaWidth,PageHeight=pd.PrintableAreaHeight,ColumnWidth=pd.PrintableAreaWidth,PagePadding=new Thickness(32)};
-    foreach(var l in new[]{"FixLAN 2.0    /    "+n.Name+"    ·    Mbps / HTTPS"}.Concat(rows).Concat(lines))doc.Blocks.Add(new Paragraph(new System.Windows.Documents.Run(l)));
+    foreach(var l in new[]{"FixLAN 2.0    /    "+n.Name+"    ·    Mbps / HTTPS"}.Concat(rows).Concat(lines))doc.Blocks.Add(new Paragraph(new System.Windows.Documents.Run(VisibleText(l))));
     pd.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator,"FixLAN");
   });
   foreach(var l in lines.Take(30))Txt(s,l,13,muted);

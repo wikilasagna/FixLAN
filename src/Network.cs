@@ -61,7 +61,7 @@ record Link(string Id,int Index,string Name,string Type,IPAddress IP,string Gate
    var jitter=times.Zip(times.Skip(1),(a,b)=>Math.Abs(a-b)).DefaultIfEmpty().Average();
    return times.Count==0?"TCP  1.1.1.1:443    0/5":$"TCP   {times.Average():F1} ms     ·     Δ {(times.Count>1?jitter.ToString("F1"):"—")} ms     ·     {times.Count}/5";
  }
- public async Task<(double down,double up,double ms)> Measure(Server server,CancellationToken ct){
+ public async Task<(double down,double up,double ms)> Measure(Server server,CancellationToken ct,IProgress<(double down,double up)>? progress=null){
    using var c=Client();
    var clock=Stopwatch.StartNew();
    using(var ping=await c.GetAsync(server.Url(server.pingURL),ct))ping.EnsureSuccessStatusCode();
@@ -74,15 +74,24 @@ record Link(string Id,int Index,string Name,string Type,IPAddress IP,string Gate
    if(res.Content.Headers.ContentType?.MediaType=="text/html")throw new InvalidDataException("HTML");
    using var stream=await res.Content.ReadAsStreamAsync(timeout.Token);
    var block=new byte[65536];int bytes=0;
-   while(bytes<16777216){int n=await stream.ReadAsync(block,timeout.Token);if(n==0)break;bytes+=n;}
+   double then=0;int lastBytes=0;
+   void SampleRate(int total,bool upload){
+    double now=clock.Elapsed.TotalSeconds;
+    if(now-then<.1)return;
+    double rate=(total-lastBytes)*8e-6/(now-then);
+    lastBytes=total;then=now;
+    progress?.Report(upload?(0,rate):(rate,0));
+   }
+   while(bytes<16777216){int n=await stream.ReadAsync(block,timeout.Token);if(n==0)break;bytes+=n;SampleRate(bytes,false);}
    if(bytes<524288)throw new InvalidDataException("< 512 KiB");
    double down=bytes*8/clock.Elapsed.TotalSeconds/1e6;
    res.Dispose();
    var data=new byte[4194304]; Random.Shared.NextBytes(data);
-   using var body=new ByteArrayContent(data);
+   progress?.Report((down,0));then=0;lastBytes=0;
+   using var body=new UploadBody(data,n=>SampleRate(n,true));
    clock.Restart();
    using var result=await c.PostAsync(server.Url(server.ulURL),body,ct);result.EnsureSuccessStatusCode();
-   return(down,data.Length*8/clock.Elapsed.TotalSeconds/1e6,latency);
+   double up=data.Length*8/clock.Elapsed.TotalSeconds/1e6;progress?.Report((0,up));return(down,up,latency);
  }
  public string StaticDns(){
    var guid=Guid.Parse(Id);

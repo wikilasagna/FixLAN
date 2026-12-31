@@ -1,9 +1,21 @@
-# FixLAN 2.0 · Beta 4
+# FixLAN 2.0 · Beta 5
 
 Analizza la scheda di rete, scegli i parametri manualmente o valuta i suggerimenti automatici. Confronta le misure prima e dopo e consulta Lab. Paese e lingua si impostano separatamente. La velocità può oscillare anche senza modifiche.
 
-## Privacy nella Beta 4
+## Privacy nella Beta 5
 Ogni avvio è in modalità locale. Per i test online vai in Profilo, togli la spunta a Solo locale, salva e conferma per la sessione. Rimetti la spunta per revocare subito il consenso. Il primo avvio normale cifra i dati riconosciuti della Beta 3 sul posto con Windows DPAPI. Evita di riaprire la Beta 3 perché non può leggere i dati cifrati. Prima di eliminare i dati ripristina le eventuali modifiche di rete che vuoi annullare.
+
+La Beta 5 maschera gli IPv4 locali, il gateway e i DNS nelle viste principali. In Profilo puoi disattivare la cronologia per i nuovi test. Le vecchie misure restano sul disco e i backup di ripristino rimangono cifrati. I confronti che richiedono un riavvio necessitano della cronologia.
+
+## Diagnosi e ottimizzazione
+
+In Panoramica trovi il punteggio e la verifica di stabilità. Il test mostra le velocità di trasferimento. La curva di upload indica i dati scritti nel flusso HTTP. Un aumento di almeno 50 ms della latenza TCP sotto carico suggerisce un possibile bufferbloat. Un trattino indica campioni insufficienti. Il test da solo non identifica con certezza la causa.
+
+Scegli Gaming, Streaming o Lavoro in Ottimizza. In modalità automatica FixLAN si ferma se la velocità del collegamento è sotto il contratto, le sonde falliscono o il test iniziale indica possibili code. Il ripristino facoltativo aggiunge due prove sullo stesso server in caso di peggioramento. Se la mediana conferma un calo di oltre il 15% in download o upload, oppure una latenza superiore al 130% del valore iniziale più 10 ms, FixLAN richiede la conferma di amministratore per ripristinare i parametri. Servono backup e valori compatibili. DNS esclusi. La prova A/B mantiene regole proprie. Se il test si interrompe può servire il ripristino manuale.
+
+## Aggiornamenti
+
+In Profilo puoi attivare il controllo GitHub quando abiliti Internet oppure effettuare una ricerca manuale. Sono incluse le pre-release. Scegli un nome ZIP libero. Dopo la verifica di firma e hash, estrai e avvia manualmente. Gli eseguibili non hanno firma Authenticode.
 
 ## Primo avvio
 1. In Impostazioni → Sistema → Informazioni controlla il tipo di sistema. Scegli x64 per la maggior parte dei PC Intel e AMD, arm64 per Windows su ARM (sperimentale) oppure x86 per Windows a 32 bit.

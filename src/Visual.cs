@@ -71,6 +71,8 @@ partial class MainWindow{
  void Rise(FrameworkElement el){
   if(!motion)return;
   var tr=new TranslateTransform();el.RenderTransform=tr;
+  tr.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(page<priorPage?-14:14,0,TimeSpan.FromMilliseconds(330)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
+  priorPage=page;
   tr.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(6,0,TimeSpan.FromMilliseconds(410)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
   el.BeginAnimation(OpacityProperty,new DoubleAnimation(.70,1,TimeSpan.FromMilliseconds(370)));
  }
@@ -107,7 +109,7 @@ partial class MainWindow{
     Txt(s,v,v.Length>20?15:19,ink,true).Margin=new Thickness(0,10,0,0);
    }
    Field("Gateway",n.Gateway,"\uE968","FFA956","FF6183");Field("DNS IPv4",n.Dns==""?"—":n.Dns,"\uE774","5ADEBB","159CA6");Field("MTU",n.Mtu+" B","\uE9D9","9B8CFF","5954F7");
-   Live(n);
+   Live(n);Quality(body,n);
   var s=Card(body);var line=new DockPanel();s.Children.Add(line);
    var btn=Btn(line,T("check")+"   →",()=>{EnsureOnline();Run(n.Probe);},true);DockPanel.SetDock(btn,Dock.Right);
    var stack=new StackPanel{Margin=new Thickness(0,0,15,0)};line.Children.Add(stack);

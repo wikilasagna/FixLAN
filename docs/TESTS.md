@@ -1,4 +1,12 @@
-# Beta 4 validation
+# Beta 5 validation
+
+Release checks use a single Windows host and synthetic demo measurements. Run the tests on both native output and extracted ZIPs. On x64 and x86 start FixLAN.exe with --check --demo --profile, --check --demo --lab, --check --demo --compare, --check --inspect and --animation-test. Wait for exit code 0. The inspection is read-only. Run Test-Adapter.ps1 from src for mocked adapter tests.
+
+The suite covers six-language rendering, DPAPI storage, no-history comparison storage, masking, local-mode network entry points, latency thresholds, profile selection, performance regression decisions, version ordering, invalid signatures, changed manifests, an untrusted redirect, mismatched downloads, successful simulated transfer and prevention of overwrite. The test HTTP handler uses synthetic bytes. Verify.ps1 validates release signatures and matching ZIP files separately.
+
+Limitations include no external network capture, no live GitHub upgrade to a later version, no real administrator changes, no live speed comparison and no native ARM64 or 32-bit Windows host. Recheck these before a stable release.
+
+## Beta 4 validation
 
 Two local passes ran on a single Windows host. The second used extracted release archives. Both x64 and x86 passed synthetic DPAPI migration and round-trip tests, session default checks, rejection of corrupt data, interrupted write recovery, selective deletion with an unrelated file preserved, checks of HTTP, TCP and UDP entry points while offline, animation checks and read-only inspection. The adapter script passed mocked apply, stale-state and restore scenarios. The demo renders five pages and Lab in six languages. Test data lives in temporary directories.
 

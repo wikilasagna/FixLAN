@@ -5,11 +5,16 @@ partial class MainWindow{
  bool experimental;
  static Edit[] Recommend(Setting[] all,int profile){
   var edits=Tuner.Auto(all).ToList();
+  if(profile==1)edits.RemoveAll(x=>x.Key is "*ReceiveBuffers" or "*TransmitBuffers" or "*RscIPv4");
+  if(profile==3)edits.RemoveAll(x=>x.Key is "*ReceiveBuffers" or "*TransmitBuffers");
   foreach(var x in all){
    string? v=(profile,x.Key) switch{
     (1,"*EEE" or "EnableGreenEthernet" or "*InterruptModeration")=>"0",
     (5,"*EEE" or "EnableGreenEthernet")=>"1",
-    (2 or 3 or 4,"*RSS" or "*LsoV2IPv4")=>"1",
+    (2,"*RSS" or "*RscIPv4" or "*InterruptModeration")=>"1",
+    (3,"*RSS" or "*LsoV2IPv4")=>"1",
+    (3,"*EEE" or "EnableGreenEthernet")=>"0",
+    (4,"*RSS" or "*LsoV2IPv4")=>"1",
     (4,"*ReceiveBuffers" or "*TransmitBuffers")=>x.Values.Where(z=>int.TryParse(z,out var number)&&number>0).OrderByDescending(z=>int.Parse(z)).FirstOrDefault(),
     _=>null};
    if(v==null||!x.Values.Contains(v))continue;
@@ -45,6 +50,8 @@ partial class MainWindow{
   }catch{return T("restorefail");}
  }
  static bool SelfTest(){
+   Setting[] choices=[new("*InterruptModeration","test","1","1",["0","1"],[],false),new("*EEE","test","1","1",["0","1"],[],false)];
+   if(Recommend(choices,1).Length!=2||Recommend(choices,2).Length!=0||Recommend(choices,3).Single().Key!="*EEE")return false;
    var rome=new Server("Roma, Italy","https://example.invalid","download","upload","ping");
    var ams=rome with{name="Amsterdam, Netherlands"};
    var milan=new Place("IT",45.46,9.19);

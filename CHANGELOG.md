@@ -1,8 +1,8 @@
-# FixLAN 2.0.0-beta.4
+# FixLAN 2.0.0-beta.5
 
-- Start locally on every launch and require explicit consent for online tools.
-- Protect stored settings, comparisons, history and recovery data using Windows DPAPI. Migrate Beta 3 files on normal startup.
-- Add a confirmed local data deletion action in all six languages.
-- Isolate diagnostic checks from live application data and test privacy behavior.
+- Added live transfer curves, a quality indicator, stability checks, load latency screening, dimensional bars and smoother transitions.
+- Refined profile recommendations, automatic diagnostics and optional rollback for groups of adapter settings.
+- Added local IPv4 masking and in-memory test sessions. New history entries omit the provider.
+- Added optional GitHub pre-release checks with a signed checksum manifest and manual installation.
 
-Experimental Windows release. See PRIVACY.md before upgrading.
+Windows beta. See README.md, PRIVACY.md and SECURITY.md before use.

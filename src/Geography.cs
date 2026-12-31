@@ -113,7 +113,7 @@ partial class MainWindow{
  }
  string ServerText(Server s){
   string km=origin!=null&&link?.Id==geoId&&Where(s) is Place city?$"  ·  ~{origin.Km(city):N0} km":"";
-  return s.name+km+(rtts.TryGetValue(s,out var t)?$"  ·  {t:N0} ms":"");
+  return VisibleText(s.name)+km+(rtts.TryGetValue(s,out var t)?$"  ·  {t:N0} ms":"");
  }
  void ServerPanel(StackPanel s,Link n){
   if(routeId!=n.Id){servers=[];eligible=[];target=null;rtts.Clear();}
@@ -126,7 +126,7 @@ partial class MainWindow{
    if(MessageBox.Show(T("privacy"),"FixLAN",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
    Run(async ct=>{await Locate(n,ct);await Rank(n,ct);Render();return eligible.FirstOrDefault() is Server best?ServerText(best):T("choose");});
   });
-  Atlas(s,n);
+  // The map follows the live chart on the speed page.
  }
 }
 

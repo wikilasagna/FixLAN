@@ -71,7 +71,14 @@ partial class MainWindow{
    return;
   }
   var all=settings;
+  var usage=Combo(box,Modes,p.Use);
+  usage.SelectionChanged+=(_,_)=>{if(usage.SelectedIndex>=0){p.Use=usage.SelectedIndex;Save();Render();}};
   var auto=Recommend(all,ActualMode());
+  var sample=Latest(n);
+  var issue=Constraint(sample,n.Speed,p.Down,Metrics(diagnosed==n.Id?timings:[],sample));
+  Txt(box,T(issue),14,accent);
+  if(mode==0&&issue=="bottle")auto=[];
+  Btn(box,T("stability"),()=>Run(async ct=>{await Stability(n,ct);Render();return T("heuristic");}));
   Txt(box,T("usage")+"  ·  "+Modes[ActualMode()],13,accent,true);
   var experiment=new CheckBox{Content=T("ab"),IsChecked=experimental,Foreground=ink,Margin=new Thickness(0,5,0,6)};
   box.Children.Add(experiment);experiment.Click+=(_,_)=>experimental=experiment.IsChecked==true;
@@ -82,15 +89,26 @@ partial class MainWindow{
    if(!restore)EnsureOnline();
    bool testing=!restore&&experimental;
    if(testing&&changes.Length!=1){Info(T("one"));return;}
+   int profileAtStart=ActualMode();
    var plan=new Plan(id,changes);
    var desc=string.Join("\n",changes.Select(x=>{
      var f=all.Single(y=>y.Key==x.Key);return f.Label+"     "+f.Show(x.Was)+"  →  "+f.Show(x.Value);
    }));
-   if(MessageBox.Show(n.Name+"\n\n"+desc+"\n\n"+T("warn")+(testing?"\n"+T("one"):Consent(n,restore)),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+   if(MessageBox.Show(n.Name+"\n\n"+desc+"\n\n"+T("warn")+(testing?"\n"+T("one"):Consent(n,restore)+(!restore&&p.Rollback?"\n"+T("rollback"):"")),"FixLAN",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
    Run(async ct=>{
     Directory.CreateDirectory(Folder);
     var file=Backup(id);
-    var trial=restore?null:await Baseline(n,changes.Any(x=>x.Key!="MTU"&&x.Key!="TCP"),ct,testing?changes[0]:null);
+    if(!restore&&mode==0){
+     await Stability(n,ct);
+     if(timings.Any(x=>x<=0))return T("lost");
+     if(p.Use==6&&ActualMode()!=profileAtStart){Render();return T("usage");}
+    }
+    var trial=restore?null:await Baseline(n,changes.Any(x=>x.Key!="MTU"&&x.Key!="TCP"),ct,testing?changes[0]:null,!testing&&p.Rollback?changes:null);
+    if(!restore&&mode==0){
+     var reason=Constraint(Latest(n),n.Speed,p.Down,Metrics(timings,Latest(n)));
+     if(timings.Any(x=>x<=0))return T("lost");
+     if(reason is "bottle" or "lost" or "queue")return T(reason);
+    }
     bool ok=restore?await Tuner.Send(plan):await WithBackup(file,plan,Tuner.Send);
     settings=null;verified=false;report=changes;
     try{
