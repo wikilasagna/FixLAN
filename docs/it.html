@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://wikilasagna.github.io/FixLAN/zh-Hans.html">
 <link rel="alternate" hreflang="ja" href="https://wikilasagna.github.io/FixLAN/ja.html">
 <link rel="alternate" hreflang="ko" href="https://wikilasagna.github.io/FixLAN/ko.html">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7-arm">
 </head><body>
 <nav><a class="brand" href="./it.html"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Funzioni</a><a class="wide" href="#download">Scarica</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><select class="lang" aria-label="Lingua"><option lang="it" value="it.html?gallery=7" selected>Italiano</option><option lang="en" value="./?gallery=7">English</option><option lang="fr" value="fr.html?gallery=7">Français</option><option lang="de" value="de.html?gallery=7">Deutsch</option><option lang="es" value="es.html?gallery=7">Español</option><option lang="pt" value="pt.html?gallery=7">Português</option><option lang="zh-Hans" value="zh-Hans.html?gallery=7">简体中文</option><option lang="ja" value="ja.html?gallery=7">日本語</option><option lang="ko" value="ko.html?gallery=7">한국어</option></select></nav>
 <main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 7</small>
@@ -48,7 +48,12 @@
 <p>Per la maggior parte dei PC Intel e AMD scegli x64. Controlla il tipo di sistema in Impostazioni → Sistema → Informazioni.</p>
 <div class="row"><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x64.zip">↓ x64 · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-arm64.zip">↓ ARM64 (sperimentale) · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x86.zip">↓ x86 · ZIP</a></div>
 <p class="note">Eseguibili beta senza firma Windows. Verifica gli <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7">hash SHA-256</a> prima di estrarre lo ZIP e avviare FixLAN.exe. Le modifiche alla scheda possono interrompere la connessione. Conserva i backup.</p>
-<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Ripristino e rimozione ↗</a></section></main>
+<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Ripristino e rimozione ↗</a></section>
+<section class="arm-call" id="arm64" aria-labelledby="arm-title">
+<div class="chip" aria-hidden="true">ARM64</div>
+<div><h2 id="arm-title">Hai un PC Windows ARM64?</h2><p>Cerchiamo tester. Prova la versione sperimentale e raccontaci se FixLAN si avvia e rileva la connessione.</p><p class="note">La segnalazione e il tuo profilo GitHub saranno pubblici. Ometti dati personali e indirizzi IP.</p></div>
+<a class="btn" href="https://github.com/wikilasagna/FixLAN/issues/new?title=%5BARM64%5D%20FixLAN%202.0%20Beta%207&amp;body=%3C!--%20La%20segnalazione%20e%20il%20tuo%20profilo%20GitHub%20saranno%20pubblici.%20Ometti%20dati%20personali%20e%20indirizzi%20IP.%20--%3E%0A%0A**Avvio**%0A%0A%0A**Connessione%20rilevata**%0A%0A%0A**Cosa%20ha%20funzionato%20o%20cosa%20%C3%A8%20andato%20storto%3F**%0A%0A">Invia feedback su GitHub ↗</a>
+</section></main>
 <footer><span>FixLAN · Open source · GPL-3.0</span><a href="https://github.com/wikilasagna/FixLAN/blob/main/PRIVACY.it.md">Privacy dell’app</a><a href="https://github.com/wikilasagna/FixLAN/issues">Feedback</a><a href="https://github.com/wikilasagna/FixLAN/blob/main/SECURITY.md">Sicurezza</a></footer>
 <script>
 const titles=["Segui il traffico in tempo reale","Cosa cambia dopo un intervento?","Indaga i cali di qualità"], descriptions=["Seleziona la scheda Ethernet o Wi-Fi e controlla i dati in ingresso e in uscita. La velocità del collegamento locale indica quanto comunica velocemente il PC con il router.","Scegli i parametri della scheda o segui i suggerimenti automatici. Confronta i test prima e dopo e verifica se download, upload e latenza sono migliorati o peggiorati.","Esamina la stabilità, confronta le reti e consulta lo storico. FixLAN parte offline. Per ogni sessione scegli quali servizi online autorizzare."]

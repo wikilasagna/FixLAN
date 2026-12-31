@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://wikilasagna.github.io/FixLAN/zh-Hans.html">
 <link rel="alternate" hreflang="ja" href="https://wikilasagna.github.io/FixLAN/ja.html">
 <link rel="alternate" hreflang="ko" href="https://wikilasagna.github.io/FixLAN/ko.html">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7-arm">
 </head><body>
 <nav><a class="brand" href="fr.html"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Fonctions</a><a class="wide" href="#download">Télécharger</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><select class="lang" aria-label="Langue"><option lang="it" value="it.html?gallery=7">Italiano</option><option lang="en" value="./?gallery=7">English</option><option lang="fr" value="fr.html?gallery=7" selected>Français</option><option lang="de" value="de.html?gallery=7">Deutsch</option><option lang="es" value="es.html?gallery=7">Español</option><option lang="pt" value="pt.html?gallery=7">Português</option><option lang="zh-Hans" value="zh-Hans.html?gallery=7">简体中文</option><option lang="ja" value="ja.html?gallery=7">日本語</option><option lang="ko" value="ko.html?gallery=7">한국어</option></select></nav>
 <main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 7</small>
@@ -48,7 +48,12 @@
 <p>Pour la plupart des PC Intel et AMD, choisissez x64. Vérifiez le type du système dans Paramètres → Système → Informations système.</p>
 <div class="row"><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x64.zip">↓ x64 · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-arm64.zip">↓ ARM64 (expérimental) · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x86.zip">↓ x86 · ZIP</a></div>
 <p class="note">Les exécutables de cette bêta ne sont pas signés pour Windows. Vérifiez les <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7">empreintes SHA-256</a> avant d’extraire le ZIP et de lancer FixLAN.exe. Modifier la carte peut couper la connexion. Conservez vos sauvegardes.</p>
-<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Restauration et désinstallation ↗</a></section></main>
+<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Restauration et désinstallation ↗</a></section>
+<section class="arm-call" id="arm64" aria-labelledby="arm-title">
+<div class="chip" aria-hidden="true">ARM64</div>
+<div><h2 id="arm-title">Windows sur ARM64 ?</h2><p>Nous recherchons des testeurs. Essayez la version expérimentale et dites-nous si FixLAN démarre et détecte votre connexion.</p><p class="note">Votre signalement et votre identifiant GitHub seront publics. Omettez les données personnelles et les adresses IP.</p></div>
+<a class="btn" href="https://github.com/wikilasagna/FixLAN/issues/new?title=%5BARM64%5D%20FixLAN%202.0%20Beta%207&amp;body=%3C!--%20Votre%20signalement%20et%20votre%20identifiant%20GitHub%20seront%20publics.%20Omettez%20les%20donn%C3%A9es%20personnelles%20et%20les%20adresses%20IP.%20--%3E%0A%0A**D%C3%A9marrage**%0A%0A%0A**Connexion%20d%C3%A9tect%C3%A9e**%0A%0A%0A**Qu%E2%80%99est-ce%20qui%20a%20fonctionn%C3%A9%20ou%20%C3%A9chou%C3%A9%20%3F**%0A%0A">Donner votre avis sur GitHub ↗</a>
+</section></main>
 <footer><span>FixLAN · Open source · GPL-3.0</span><a href="https://github.com/wikilasagna/FixLAN/blob/main/PRIVACY.fr.md">Confidentialité</a><a href="https://github.com/wikilasagna/FixLAN/issues">Avis</a><a href="https://github.com/wikilasagna/FixLAN/blob/main/SECURITY.md">Sécurité</a></footer>
 <script>
 const titles=["Suivez le trafic en temps réel","Le réglage a-t-il aidé ?","Analysez les baisses de qualité"], descriptions=["Sélectionnez votre carte Ethernet ou Wi-Fi et observez le trafic entrant et sortant. La vitesse de liaison locale indique le débit de la connexion entre votre PC et le routeur.","Choisissez les paramètres de la carte ou consultez les suggestions automatiques. Comparez les débits descendant et montant ainsi que la latence avant et après chaque modification.","Vérifiez la stabilité, comparez les réseaux et consultez l’historique. FixLAN démarre hors ligne. À chaque session, vous choisissez les services en ligne à autoriser."]

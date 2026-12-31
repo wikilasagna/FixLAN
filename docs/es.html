@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://wikilasagna.github.io/FixLAN/zh-Hans.html">
 <link rel="alternate" hreflang="ja" href="https://wikilasagna.github.io/FixLAN/ja.html">
 <link rel="alternate" hreflang="ko" href="https://wikilasagna.github.io/FixLAN/ko.html">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=7-arm">
 </head><body>
 <nav><a class="brand" href="es.html"><img src="logo.svg" alt="">FixLAN</a><a class="wide" href="#tour">Funciones</a><a class="wide" href="#download">Descargar</a><a href="https://github.com/wikilasagna/FixLAN">GitHub ↗</a><select class="lang" aria-label="Idioma"><option lang="it" value="it.html?gallery=7">Italiano</option><option lang="en" value="./?gallery=7">English</option><option lang="fr" value="fr.html?gallery=7">Français</option><option lang="de" value="de.html?gallery=7">Deutsch</option><option lang="es" value="es.html?gallery=7" selected>Español</option><option lang="pt" value="pt.html?gallery=7">Português</option><option lang="zh-Hans" value="zh-Hans.html?gallery=7">简体中文</option><option lang="ja" value="ja.html?gallery=7">日本語</option><option lang="ko" value="ko.html?gallery=7">한국어</option></select></nav>
 <main><section class="hero"><div class="intro"><small>Windows &nbsp; / &nbsp; 2.0 Beta 7</small>
@@ -48,7 +48,12 @@
 <p>Para la mayoría de los PC Intel y AMD, elige x64. Consulta el tipo de sistema en Configuración → Sistema → Acerca de.</p>
 <div class="row"><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x64.zip">↓ x64 · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-arm64.zip">↓ ARM64 (experimental) · ZIP</a><a class="btn" href="https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x86.zip">↓ x86 · ZIP</a></div>
 <p class="note">Los ejecutables de la beta no tienen firma de Windows. Verifica las <a href="https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7">sumas SHA-256</a> antes de extraer el ZIP y abrir FixLAN.exe. Los cambios en el adaptador pueden interrumpir la conexión. Conserva las copias de seguridad.</p>
-<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Restauración y desinstalación ↗</a></section></main>
+<a href="https://github.com/wikilasagna/FixLAN/blob/main/UNINSTALL.md">Restauración y desinstalación ↗</a></section>
+<section class="arm-call" id="arm64" aria-labelledby="arm-title">
+<div class="chip" aria-hidden="true">ARM64</div>
+<div><h2 id="arm-title">¿Usas Windows en ARM64?</h2><p>Buscamos personas que prueben la versión experimental. Cuéntanos si FixLAN se inicia y detecta tu conexión.</p><p class="note">Tu informe y tu nombre de usuario de GitHub serán públicos. Omite los datos personales y las direcciones IP.</p></div>
+<a class="btn" href="https://github.com/wikilasagna/FixLAN/issues/new?title=%5BARM64%5D%20FixLAN%202.0%20Beta%207&amp;body=%3C!--%20Tu%20informe%20y%20tu%20nombre%20de%20usuario%20de%20GitHub%20ser%C3%A1n%20p%C3%BAblicos.%20Omite%20los%20datos%20personales%20y%20las%20direcciones%20IP.%20--%3E%0A%0A**Inicio**%0A%0A%0A**Conexi%C3%B3n%20detectada**%0A%0A%0A**%C2%BFQu%C3%A9%20funcion%C3%B3%20y%20qu%C3%A9%20fall%C3%B3%3F**%0A%0A">Enviar comentarios en GitHub ↗</a>
+</section></main>
 <footer><span>FixLAN · Open source · GPL-3.0</span><a href="https://github.com/wikilasagna/FixLAN/blob/main/PRIVACY.es.md">Privacidad</a><a href="https://github.com/wikilasagna/FixLAN/issues">Comentarios</a><a href="https://github.com/wikilasagna/FixLAN/blob/main/SECURITY.md">Seguridad</a></footer>
 <script>
 const titles=["Observa el tráfico en tiempo real","¿Ha mejorado la conexión?","Investiga las caídas de calidad"], descriptions=["Elige tu adaptador Ethernet o Wi-Fi y observa el tráfico de entrada y salida. La velocidad del enlace local indica a qué velocidad se comunica tu PC con el router.","Elige los ajustes del adaptador o revisa las sugerencias automáticas. Compara la descarga, la subida y la latencia antes y después de cada cambio.","Comprueba la estabilidad, compara redes y consulta el historial. FixLAN se inicia sin conexión. Tú decides qué servicios en línea autorizas en cada sesión."]
