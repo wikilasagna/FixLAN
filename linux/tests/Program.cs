@@ -13,10 +13,15 @@ if(Link.Route(["eth0 00000000 0 0003 0 0 80 00000000","wlan0 00000000 0 0003 0 0
 Directory.CreateDirectory("artifacts");
 var win=new Dashboard(()=>[new Link("enp3s0",IPAddress.Loopback,1000000000,1500,"Ethernet",0,0)]);
 win.Show();
+win.last=new Sample(410,90,17);
+for(int theme=0;theme<2;theme++)
 for(int l=0;l<9;l++)
-for(int page=0;page<4;page++)
+for(int page=0;page<5;page++)
 {
+    win.dark=theme==1;
+    win.Width=l==3?780:1060;
     win.ShowPage(page,l);
+    ((Avalonia.Controls.Control)win.Content!).Opacity=1;
     win.UpdateLayout();
     if(page==0){
         var chart=win.GetVisualDescendants().OfType<Bars>().Single();
@@ -25,7 +30,7 @@ for(int page=0;page<4;page++)
     }
     foreach(var art in win.GetVisualDescendants().OfType<Art>()){art.Time=1.65;art.InvalidateVisual();}
     using var image=win.CaptureRenderedFrame()??throw new Exception("No render");
-    if(l==0) image.Save($"artifacts/alpha-{page}.png");
+    if(l==0||l==3) image.Save($"artifacts/alpha-{theme}-{l}-{page}.png");
 }
 win.Close();
 var list=new List<Link>{new("mock0",IPAddress.Loopback,0,1500,"Ethernet",0,0),new("mock1",IPAddress.Loopback,0,1500,"Ethernet",0,0)};
@@ -42,10 +47,10 @@ if (!changes.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(x=
     throw new Exception("Silent adapter change");
 list.Clear();
 for(int i=0;i<60;i++){
-    changes.ShowPage(i%4,i%9);
+    changes.ShowPage(i%5,i%9);
     changes.Poll();
     changes.UpdateLayout();
 }
 changes.Close();
 Console.WriteLine("PASS adapter loss and 60 page switches");
-Console.WriteLine("PASS 36 screens, route, rates");
+Console.WriteLine("PASS 90 screens, route, rates");

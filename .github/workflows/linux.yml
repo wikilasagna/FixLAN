@@ -1,0 +1,52 @@
+name: Linux desktop checks
+on:
+  push:
+    paths:
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+      - 'src/FixLAN.svg'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build, test and publish locally
+        run: |
+          dotnet build linux/tests -c Release -warnaserror
+          dotnet run --project linux/tests -c Release --no-build
+          dotnet publish linux/FixLAN.Linux.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o "$RUNNER_TEMP/app" -warnaserror
+      - name: Start desktop as unprivileged user
+        run: |
+          set -eu
+          if ! command -v xvfb-run || ! command -v xwininfo; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth x11-utils
+          fi
+          for reduced in 0 1; do
+            export FIXLAN_REDUCED_MOTION="$reduced"
+            xvfb-run -a bash -ec '
+              "$RUNNER_TEMP/app/FixLAN" &
+              pid=$!
+              trap "kill $pid || true" EXIT
+              sleep 7
+              kill -0 "$pid"
+              xwininfo -root -tree | grep -F "Linux Alpha 2"
+            '
+          done

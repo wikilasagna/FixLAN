@@ -29,7 +29,14 @@ static class Checks
             }
             Require(req.RequestUri.AbsolutePath=="/empty.php");
             if(Calls==4)Require(req.Method==HttpMethod.Post && req.Content!.Headers.ContentLength==4*1024*1024);
+            if(Calls==4)return Copy(req.Content!,ct);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        }
+        static async Task<HttpResponseMessage> Copy(HttpContent data,CancellationToken ct){
+            using var buffer=new MemoryStream();
+            await data.CopyToAsync(buffer,ct);
+            Require(buffer.Length==4<<20);
+            return new HttpResponseMessage(HttpStatusCode.OK);
         }
         static async Task<HttpResponseMessage> Wait(CancellationToken ct)
         {
@@ -40,6 +47,13 @@ static class Checks
 
     public static async Task Run()
     {
+        foreach(var name in new[]{"","-a","../eth0","a b","wlan0\n","enp0;id","1234567890123456"})
+            Require(!LinuxTools.Valid(name));
+        Require(LinuxTools.Arguments("enp6s0",1492).SequenceEqual(new[]{"/usr/sbin/ip","link","set","dev","enp6s0","mtu","1492"}));
+        foreach(int mtu in new[]{-1,1279,9001}){
+            try{LinuxTools.Arguments("enp6s0",mtu);throw new Exception();}catch(ArgumentException){}
+        }
+        Require(Dashboard.Change(100,120).StartsWith("+20")&&Dashboard.Change(100,90,true).StartsWith("+10")&&Dashboard.Change(0,20)=="—");
         using var r=new StreamReader(typeof(Link).Assembly.GetManifestResourceStream("labels")!);
         var labels=r.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(l=>l.Trim().Split('|')).ToArray();
         Require(labels.All(l=>l.Length==10 && !l.Any(string.IsNullOrWhiteSpace)));
@@ -60,11 +74,12 @@ static class Checks
             using var cancel=new CancellationTokenSource(mode=="stall"?40:5000);
             Sample? result=null;
             string outcome="ok";
-            try {result=await Probe.Measure(http,cancel.Token);}
+            bool down=false,up=false;
+            try {result=await Probe.Measure(http,cancel.Token,(tx,value)=>{Require(value>0);if(tx)up=true;else down=true;});}
             catch(Exception e){outcome=Failure.Key(e,mode=="stall");}
             Require(outcome==(mode switch {"stall"=>"cancelled","ok"=>"ok","limited"=>"limited","redirect"=>"serverError",_=>"badData"}));
             Require(backend.Calls==(mode=="ok"?4:mode=="stall"?1:3));
-            if(mode=="ok")Require(result is {Down:>0,Up:>0});
+            if(mode=="ok")Require(down&&up&&result is {Down:>0,Up:>0});
         }
         Console.WriteLine("PASS 9 locales, failure mapping, synthetic transfer, bounds, rejection, cancellation");
     }

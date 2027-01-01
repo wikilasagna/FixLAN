@@ -19,6 +19,11 @@ public static class Palette
 public sealed class Art(int page):Control
 {
     public double Time;
+    public double? Reading;
+    double needle;
+    public void Move(double dt){
+        if(Reading is double v)needle+=(Math.Log10(1+v)/4*3.35-1.68-needle)*(1-Math.Exp(-10*dt));
+    }
     static readonly Dictionary<string,Geometry> Shapes=new();
     static readonly (string path,IBrush brush)[] Logo=ReadLogo();
     static (string,IBrush)[] ReadLogo()
@@ -87,7 +92,7 @@ public sealed class Art(int page):Control
             Path("M81 145 A85 85 0 1 1 229 145 Z",Milk);
             Path("M94 118 A64 64 0 1 1 216 118",null,Violet,13);
             Path("M196 49 Q224 72 216 118",null,Pink,13);
-            using var hand=d.PushTransform(Matrix.CreateTranslation(-155,-102)*Matrix.CreateRotation(wave)*Matrix.CreateTranslation(155,102));
+            using var hand=d.PushTransform(Matrix.CreateTranslation(-155,-102)*Matrix.CreateRotation(Reading==null?wave:needle)*Matrix.CreateTranslation(155,102));
             Path("M146 104 L155 43 L164 104 Z",Base);
             Dot(155,102,12,Pink);
         }
@@ -96,6 +101,16 @@ public sealed class Art(int page):Control
             Dot(155,105,83,Violet);Dot(155,98,82,Milk);Dot(155,74,28,Violet);
             Path("M104 139 C110 95 200 95 206 139 Q155 183 104 139",Violet);
             Dot(155+85*Math.Sin(Time),98-85*Math.Cos(Time),12,Pink);
+        }
+        if(page==4){
+            Path("M89 41 H221 Q236 41 236 56 V156 Q236 175 220 175 H90 Q74 175 74 156 V56 Q74 41 89 41Z",Base);
+            Path("M89 32 H221 Q236 32 236 47 V147 Q236 166 220 166 H90 Q74 166 74 147 V47 Q74 32 89 32Z",Milk);
+            for(int i=0;i<3;i++){
+                using var shift=d.PushTransform(Matrix.CreateTranslation(0,i*35));
+                Path("M100 64 H210",null,Violet,9);
+                double x=155+37*Math.Sin(Time*1.6+i*2);
+                Dot(x,64,14,Base);Dot(x,61,13,i==1?Pink:Violet);Dot(x-3,57,4,Milk);
+            }
         }
         if(page==3)
         {
@@ -111,6 +126,7 @@ public sealed class Bars:Control
 {
     readonly double[] heights=new double[40],target=new double[40];
     readonly IBrush[] colors=[Palette.Blend("9883FF","5131ED"),Palette.Blend("FFBC90","FF437A")];
+    public void Reset(){Array.Clear(target);Array.Clear(heights);InvalidateVisual();}
     public void Add(double down,double up)
     {
         Array.Copy(target,2,target,0,38);
@@ -124,10 +140,13 @@ public sealed class Bars:Control
     public override void Render(DrawingContext d)
     {
         double w=Bounds.Width/20, unit=(Bounds.Height-8)/Math.Max(.01,Math.Max(target.Max(),heights.Max()));
+        for(int j=1;j<=3;j++)
+            d.DrawLine(new Pen(Palette.Ink("207E78DC"),1),new Point(0,j*Bounds.Height/4),new Point(Bounds.Width,j*Bounds.Height/4));
         for(int i=0;i<40;i++)
         {
             double h=Math.Max(2,heights[i]*unit);
             var rect=new Rect((i/2+.06+.44*(i%2))*w,Bounds.Height-h-2,.39*w,h);
+            if(h>6)d.DrawRectangle(Palette.Ink(i%2==0?"885226B6":"88BA2850"),null,new Rect(rect.X+2,rect.Y-2,rect.Width,h),2,2);
             d.DrawRectangle(colors[i%2],null,rect,2.5,2.5);
             if(h>6)d.DrawRectangle(Palette.Ink("52FFFFFF"),null,new Rect(rect.X+1,rect.Y+1,Math.Max(1,rect.Width-2),3),1,1);
         }

@@ -47,7 +47,7 @@ public record Link(string Name, IPAddress Address, long Speed, int Mtu, string T
 }
 
 public record Sample(double Down, double Up, double Delay);
-public static class Probe
+public static partial class Probe
 {
     static readonly string[] Hosts = ["https://st-be-rm2.infra.garr.it/", "https://fra.speedtest.clouvider.net/backend/"];
     static async Task<Socket> Connect(Link link,string host,int port,CancellationToken ct)
@@ -62,29 +62,17 @@ public static class Probe
         catch { socket.Dispose(); throw; }
     }
 
-    public static async Task<double[]> Latency(Link link,CancellationToken ct)
-    {
-        var times = new double[5];
-        for(int i=0;i<times.Length;i++)
-        {
-            var clock=Stopwatch.StartNew();
-            using var socket=await Connect(link,"1.1.1.1",443,ct);
-            times[i]=clock.Elapsed.TotalMilliseconds;
-            await Task.Delay(180,ct);
-        }
-        return times;
-    }
-
-    public static async Task<Sample> Test(Link link,int server,CancellationToken ct)
-    {
-        using var http=new HttpClient(new SocketsHttpHandler {
+    static HttpClient Client(Link link,int server)=>new HttpClient(new SocketsHttpHandler {
             AllowAutoRedirect=false, UseCookies=false, UseProxy=false,
             ConnectCallback=async (ctx,token)=>new NetworkStream(await Connect(link,ctx.DnsEndPoint.Host,ctx.DnsEndPoint.Port,token),true)
         }) {BaseAddress=new Uri(Hosts[server]),MaxResponseContentBufferSize=65536};
-        return await Measure(http,ct);
+    public static async Task<Sample> Test(Link link,int server,CancellationToken ct,Action<bool,double>? progress=null)
+    {
+        using var http=Client(link,server);
+        return await Measure(http,ct,progress);
     }
 
-    internal static async Task<Sample> Measure(HttpClient http,CancellationToken ct)
+    internal static async Task<Sample> Measure(HttpClient http,CancellationToken ct,Action<bool,double>? progress=null)
     {
         using var warm=await http.GetAsync("empty.php",ct);
         warm.EnsureSuccessStatusCode();
@@ -100,20 +88,26 @@ public static class Probe
         if(response.Content.Headers.ContentType?.MediaType?.StartsWith("text/",StringComparison.OrdinalIgnoreCase)==true
            || response.Content.Headers.ContentLength is > 16*mb) throw new InvalidDataException();
         using var stream=await response.Content.ReadAsStreamAsync(ct);
-        int total=0;
+        int total=0; long last=0;
         while(total<16*mb)
         {
             int read=await stream.ReadAsync(buffer.AsMemory(0,Math.Min(buffer.Length,16*mb-total)),ct);
             if(read==0) break;
             total+=read;
+            if(clock.ElapsedMilliseconds-last>=45 || total==16*mb){
+                last=clock.ElapsedMilliseconds;
+                progress?.Invoke(false,Link.Rate(total,0,clock.Elapsed.TotalSeconds));
+            }
         }
         if(total!=16*mb) throw new InvalidDataException();
         double down=Link.Rate(total,0,clock.Elapsed.TotalSeconds);
         ct.ThrowIfCancellationRequested();
-        using var bytes=new ByteArrayContent(RandomNumberGenerator.GetBytes(4*mb));
+        using var bytes=new Upload(progress);
         clock.Restart();
         using var upload=await http.PostAsync("empty.php",bytes,ct);
         upload.EnsureSuccessStatusCode();
-        return new(down,Link.Rate(4*mb,0,clock.Elapsed.TotalSeconds),delay);
+        double up=Link.Rate(4*mb,0,clock.Elapsed.TotalSeconds);
+        progress?.Invoke(true,up);
+        return new(down,up,delay);
     }
 }
