@@ -9,7 +9,7 @@
   <a href="SECURITY.md">Sicurezza</a>
 </p>
 
-**Linux** · [Alpha 1 per x64 e ARM64](https://github.com/wikilasagna/FixLAN/releases/tag/linux-v2.0.0-alpha.1) · Diagnostica sperimentale in sola lettura e speed test facoltativi. [Istruzioni e privacy](linux/README.md).
+**Linux** · [Alpha 2 per x64 e ARM64](https://github.com/wikilasagna/FixLAN/releases/tag/linux-v2.0.0-alpha.2) · Diagnostica, speed test e modifiche temporanee facoltative all’MTU. Ripristina prima di uscire. [Istruzioni e privacy](linux/README.md).
 
 Misura la connessione prima e dopo ogni modifica. Scegli i parametri della scheda oppure valuta i suggerimenti automatici. FixLAN parte offline e ti lascia scegliere quali servizi abilitare a ogni avvio.
 

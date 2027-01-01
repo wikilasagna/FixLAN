@@ -9,7 +9,7 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
-**Linux** · [Alpha 1 for x64 and ARM64](https://github.com/wikilasagna/FixLAN/releases/tag/linux-v2.0.0-alpha.1) · Experimental read-only diagnostics and optional speed tests. [Build and privacy notes](linux/README.md) (Italian).
+**Linux** · [Alpha 2 for x64 and ARM64](https://github.com/wikilasagna/FixLAN/releases/tag/linux-v2.0.0-alpha.2) · Experimental diagnostics, speed tests and optional temporary MTU changes. Restore before quitting. [Build and privacy notes](linux/README.md) (Italian).
 
 Measure your connection before and after each change. Pick adapter settings yourself or review automatic suggestions. FixLAN starts offline and lets you choose which services to enable each session.
 
