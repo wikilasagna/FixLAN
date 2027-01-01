@@ -9,6 +9,8 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
+**Linux** · [Alpha 1 for x64 and ARM64](https://github.com/wikilasagna/FixLAN/releases/tag/linux-v2.0.0-alpha.1) · Experimental read-only diagnostics and optional speed tests. [Build and privacy notes](linux/README.md) (Italian).
+
 Measure your connection before and after each change. Pick adapter settings yourself or review automatic suggestions. FixLAN starts offline and lets you choose which services to enable each session.
 
 **Windows** · [x64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x64.zip) · [Experimental ARM64](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-arm64.zip) · [x86](https://github.com/wikilasagna/FixLAN/releases/download/v2.0.0-beta.7/FixLAN-2.0.0-beta.7-win-x86.zip) · [SHA-256](https://github.com/wikilasagna/FixLAN/releases/tag/v2.0.0-beta.7)
