@@ -54,3 +54,45 @@ for(int i=0;i<60;i++){
 changes.Close();
 Console.WriteLine("PASS adapter loss and 60 page switches");
 Console.WriteLine("PASS 90 screens, route, rates");
+
+var nic=new Link("eth0",IPAddress.Loopback,1000000000,1500,"Ethernet",0,0);
+var current=nic;
+var tune=new Dashboard(()=>[current]);
+tune.Show();
+tune.manual=true;tune.server=1;
+tune.ShowPage(4,0);
+int writes=0,probes=0;
+tune.measure=(adapter,host,token)=>{
+    if(host!=0||adapter!=current)throw new Exception("Test changed endpoint");
+    probes++;
+    return Task.FromResult(new Sample(100,50,12));
+};
+tune.setMtu=(adapter,size)=>{
+    if(adapter!=current)throw new Exception("Stale adapter");
+    writes++;current=current with{Mtu=size};
+    return Task.CompletedTask;
+};
+void Pump(Task task){
+    var sw=System.Diagnostics.Stopwatch.StartNew();
+    while(!task.IsCompleted && sw.ElapsedMilliseconds<4000){
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();Thread.Sleep(10);
+    }
+    if(!task.IsCompleted)throw new Exception("Timeout");
+    task.GetAwaiter().GetResult();
+}
+Pump(tune.Tune(nic,false,default));
+if(!tune.CanRestore||current.Mtu!=1492||probes!=2||writes!=1)throw new Exception("Apply");
+current=current with{Mtu=1400};
+try{Pump(tune.Tune(current,true,default));throw new Exception("Overwrote external MTU");}catch(IOException){}
+current=current with{Mtu=1492};
+Pump(tune.Tune(current,true,default));
+if(tune.CanRestore||current!=nic||writes!=2)throw new Exception("Restore");
+tune.measure=(_,_,_)=>throw new IOException();
+try{Pump(tune.Tune(nic,false,default));throw new Exception("Missing baseline");}catch(IOException){}
+if(writes!=2||tune.CanRestore)throw new Exception("Unsafe baseline");
+tune.measure=(adapter,_,_)=>adapter.Mtu==1500?Task.FromResult(new Sample(5,2,20)):throw new IOException();
+try{Pump(tune.Tune(nic,false,default));throw new Exception("Expected interrupted transfer");}catch(IOException){}
+if(!tune.CanRestore||writes!=3)throw new Exception("Lost backup");
+Pump(tune.Tune(current,true,default));
+tune.Close();
+Console.WriteLine("PASS simulated MTU apply, comparison, conflict, failed baseline, interrupted retest and restore");

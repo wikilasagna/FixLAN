@@ -61,7 +61,8 @@ public sealed partial class Dashboard:Window
         return r.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(l=>l.Trim().Split('|')).ToDictionary(p=>p[0],p=>p[1..]);
     }
     int language=Array.IndexOf(Codes,CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-    int page,server;
+    int page;
+    internal int server;
     bool motion=Environment.GetEnvironmentVariable("FIXLAN_REDUCED_MOTION")!="1";
     string? preferred;
     Link? link;
@@ -182,11 +183,12 @@ public sealed partial class Dashboard:Window
         down.Text=$"↓ {rx:N2} Mbps";up.Text=$"↑ {tx:N2} Mbps";
         speed.Text=Speed();
     }
-    string Speed()=>link?.Speed>0?$"{link.Speed/1e6:N0} Mbps":"—";
+    string Speed()=>link?.Speed>0?$"{link.Speed/1e6:0} Mbps":"—";
     public void ShowPage(int index,int locale)
     {
         if(active!=null)return;
         lockedDuringTest.Clear();
+        if(locale!=language)comparison=null;
         page=index;language=locale;
         Background=Ink(dark?"141429":"F8F8FF");
         RequestedThemeVariant=dark?Avalonia.Styling.ThemeVariant.Dark:Avalonia.Styling.ThemeVariant.Light;

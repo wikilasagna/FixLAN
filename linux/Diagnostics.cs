@@ -76,14 +76,15 @@ public static partial class Probe
         return samples.ToArray();
     }
 
-    public static async Task<double?> Queue(Link link,int server,CancellationToken ct)
+    public static async Task<double?> Queue(Link link,int server,CancellationToken ct,Action<double>? plot=null)
     {
         var idle=await Series(link,5,null,ct);
         if(idle.Length<3)return null;
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
         List<double> values=[];
-        var loaded=Series(link,30,values.Add,limit.Token);
-        try{await Test(link,server,ct);}
+        bool started=false;
+        var loaded=Series(link,50,v=>{if(started){values.Add(v);plot?.Invoke(v);}},limit.Token);
+        try{await Test(link,server,ct,(_,_)=>started=true);}
         finally{
             limit.Cancel();
             try{await loaded;}catch(OperationCanceledException){}

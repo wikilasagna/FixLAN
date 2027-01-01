@@ -1,6 +1,6 @@
-# FixLAN per Linux · Alpha 1
+# FixLAN per Linux · Alpha 2
 
-Build sperimentale indipendente dalla versione Windows. Per desktop Linux con glibc, X11 o XWayland, librerie desktop X11, fontconfig, ICU, OpenSSL e font per la lingua scelta. Il runtime .NET 10 è incluso nei pacchetti binari. Collaudo preliminare su Debian 12 emulato con Xvfb. Le prestazioni su hardware fisico e Wayland restano da verificare. Non usare sudo.
+Build sperimentale indipendente dalla versione Windows. Per desktop Linux con glibc, X11 o XWayland, librerie desktop X11, fontconfig, ICU, OpenSSL e font per la lingua scelta. Il runtime .NET 10 è incluso nei pacchetti binari. Test desktop Ubuntu 24.04 x64 e ARM64 con Xvfb. La verifica su hardware fisico e Wayland nativo resta aperta. Avvia come utente normale, senza sudo.
 
 ## Avvio
 
@@ -9,9 +9,18 @@ Estrai l'archivio della tua architettura, entra nella cartella estratta ed esegu
 ## Dati e limiti
 
 - Panoramica legge i contatori delle interfacce IPv4 attive. Il collegamento locale indica la velocità negoziata, non la banda Internet. La modalità automatica cerca la route predefinita con metrica minore in /proc/net/route, poi la prima interfaccia disponibile. Verifica la scelta su VPN, bridge e sistemi con routing avanzato.
-- I test partono solo su richiesta. Lab apre cinque connessioni TCP a 1.1.1.1:443 (Cloudflare). Il test di velocità usa un server LibreSpeed a scelta (GARR Roma o Clouvider Francoforte), circa 16 MiB in download e 4 MiB casuali in upload. HTTPS indica il tempo di risposta a una richiesta, comprensivo di elaborazione. Le misure includono overhead e possono essere limitate dal server. Il limite complessivo è 45 secondi.
-- I test vincolano il socket all'IPv4 locale selezionato. Usano il DNS di sistema e connessioni dirette senza proxy HTTP. La route effettiva dipende da Linux. Non avviare test se devi usare un proxy obbligatorio. Il destinatario vede l'IP pubblico. Nessuna telemetria, cronologia persistente o modifica alla configurazione. Lingua e animazioni valgono per la sessione.
-- Nessuna ottimizzazione attiva, modifica DNS, ripristino o aggiornamento automatico. I pacchetti non sono firmati. Verifica gli hash SHA-256 prima di avviare questa versione di prova.
+- I test partono solo su richiesta. Il server automatico confronta la mediana di tre richieste HTTPS dopo un riscaldamento a GARR (Roma) e Clouvider (Francoforte). Il test singolo usa circa 16 MiB in download e 4 MiB casuali in upload. Il grafico mostra medie progressive e scritture sullo stream, la misura finale include la risposta del server.
+- Le connessioni usano l’IPv4 selezionato, il DNS di sistema e collegamenti diretti senza proxy HTTP. La route dipende da Linux. Non avviare test se devi usare un proxy obbligatorio. I destinatari vedono l’IP pubblico. Nessuna telemetria. Cronologia facoltativa di 20 risultati in RAM fino alla chiusura, senza IP o identificativi. Tema, animazioni e lingua valgono per la sessione.
+- Lab esegue 20 prove TCP verso 1.1.1.1 porta 443, 10 ping ICMP allo stesso indirizzo e risoluzione di GARR, eventualmente dalla cache. La qualità indicativa parte da 100 e sottrae 5 per ogni tentativo TCP fallito, jitter medio in ms e un quinto della latenza media. ICMP può essere filtrato. Il test bufferbloat separato stima la differenza di latenza TCP sotto carico rispetto al riposo con almeno tre campioni per fase. Il risultato dipende anche dal percorso verso Cloudflare.
+- La lettura del segnale Wi-Fi dipende dal driver e da /proc/net/wireless. Per ICMP serve /usr/bin/ping di iputils. I valori mancanti non indicano velocità o perdita zero.
+
+## Ottimizza
+
+Analizza il DNS di sistema e invia ping IPv4 a 1.1.1.1 senza frammentazione. La proposta automatica di riduzione dell’MTU richiede risposte positive a pacchetti piccoli e ripetuti insuccessi alla dimensione attuale. È una stima su un singolo percorso. Filtri, tunnel o errori ICMP possono renderla inconcludente. Selezione manuale fra valori predefiniti da 1280 a 1500, solo in riduzione. Nessun cambio DNS.
+
+Applica MTU avvia il test iniziale, richiede autorizzazione tramite pkexec per un singolo comando ip link set e ripete il test sullo stesso server (circa 40 MiB complessivi). Percentuali positive indicano più velocità o meno latenza. Nessuna garanzia di miglioramento. Sono necessari interfaccia fisica compatibile, /usr/sbin/ip, /usr/bin/pkexec e un agente PolicyKit. Non usare durante sessioni remote o su reti amministrate. La modifica può interrompere la rete.
+
+Ripristina MTU prima di uscire, anche se il secondo test fallisce. Serve una nuova autorizzazione. La copia del valore originale rimane solo in RAM. Il ripristino verifica nome, tipo, IPv4 e MTU e si ferma se trova valori inattesi. In caso di uscita forzata o ripristino non disponibile controlla il profilo nel gestore di rete e riconnetti la scheda. FixLAN non scrive nei profili persistenti. Pacchetti senza firma, verificare SHA-256.
 
 ## Se il test non parte
 

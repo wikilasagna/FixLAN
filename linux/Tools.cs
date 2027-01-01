@@ -6,7 +6,8 @@ namespace FixLinux;
 public sealed partial class Dashboard
 {
     internal bool dark;
-    bool banner,keep,changing,exitAnyway,manual;
+    bool banner,keep,changing,exitAnyway;
+    internal bool manual;
     double entered;
     int? suggestion;
     int target=1492;
@@ -120,7 +121,10 @@ public sealed partial class Dashboard
         try{return $"{await Probe.Resolve(ct):N1} ms";}
         catch(System.Net.Sockets.SocketException){return T("dnsError");}
     }
-    async Task Tune(Link current,bool restore,CancellationToken ct){
+    internal Func<Link,int,Task> setMtu=LinuxTools.Set;
+    internal Func<Link,int,CancellationToken,Task<Sample>> measure=(nic,host,token)=>Probe.Test(nic,host,token);
+    internal bool CanRestore=>backup!=null;
+    internal async Task Tune(Link current,bool restore,CancellationToken ct){
         var old=backup;
         if(restore){
             if(old==null)throw new IOException();
@@ -129,7 +133,7 @@ public sealed partial class Dashboard
             if(current.Mtu!=old.Value.target)throw new IOException();
             try{
                 changing=true;
-                await LinuxTools.Set(current,old.Value.old.Mtu);
+                await setMtu(current,old.Value.old.Mtu);
                 if(!source().Any(x=>LinuxTools.Same(x,current)&&x.Mtu==old.Value.old.Mtu))throw new IOException();
                 backup=null;status.Text=T("restored");
             }finally{changing=false;}
@@ -139,18 +143,19 @@ public sealed partial class Dashboard
         if(old!=null||size<1280||size>=current.Mtu||current.Mtu>9000)throw new IOException();
         int host=server==0?await Probe.Fastest(current,ct):server-1;
         status.Text=T("before")+"   "+Servers[host];
-        var first=await Probe.Test(current,host,ct);
+        var first=await measure(current,host,ct);
         ct.ThrowIfCancellationRequested();
+        if(!source().Any(x=>LinuxTools.Same(x,current)&&x.Mtu==current.Mtu))throw new IOException();
         try{
             changing=true;
             run.IsEnabled=false;
-            await LinuxTools.Set(current,size);
+            await setMtu(current,size);
             backup=(current,size);
         }finally{changing=false;run.IsEnabled=true;}
         await Task.Delay(900,ct);
         var next=source().Single(x=>LinuxTools.Same(x,current)&&x.Mtu==size);
         status.Text=T("after")+"   "+Servers[host];
-        var second=await Probe.Test(next,host,ct);
+        var second=await measure(next,host,ct);
         if(!source().Any(x=>LinuxTools.Same(x,next)&&x.Mtu==size))throw new IOException();
         link=next;pair=(first,second);
         Record(first,host);Record(second,host);
@@ -168,12 +173,12 @@ public sealed partial class Dashboard
         var ct=cts.Token;
         active=cts;userCancelled=false;
         foreach(var c in lockedDuringTest)c.IsEnabled=false;
-        if(page==3)quality="—";
+        if(page==3&&mode=="main")quality="—";
         status.Text=T("wait");run.Content=T("stop");run.IsEnabled=true;
         graph.Reset();if(page==4)pair=null;
         try{
             if(page==1){
-                Fill(null);
+                Fill(null);hero.Reading=0;
                 int host=server==0?await Probe.Fastest(current,ct):server-1;
                 status.Text=Servers[host]+"   ·   "+T("wait");
                 var r=await Probe.Test(current,host,ct,(upload,value)=>Dispatcher.UIThread.Post(()=>{
@@ -187,7 +192,7 @@ public sealed partial class Dashboard
                 status.Text=Servers[host]+"   ·   "+T("last");
             }else if(mode=="queue"){
                 int host=await Probe.Fastest(current,ct);
-                var delta=await Probe.Queue(current,host,ct);
+                var delta=await Probe.Queue(current,host,ct,v=>Plot(v,0));
                 status.Text=Servers[host]+"   ·   Δ TCP   "+(delta==null?T("unsupported"):$"{delta:+0.0;-0.0;0.0} ms");
             }else if(page==3)await Lab(current,ct);
             else if(mode=="main"){
